@@ -1,0 +1,1603 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{array,amsmath,amssymb,amsthm,booktabs,enumitem,graphicx,microtype,placeins,upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,positioning,shapes.geometric}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\def\UrlBreaks{\do\/\do-\do_}
+\emergencystretch=1em
+\raggedbottom
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+
+\definecolor{ruledPrior}{rgb}{0.94,0.75,0.75}
+\definecolor{ruledNow}{rgb}{0.76,0.16,0.18}
+\definecolor{unknownG}{rgb}{0.90,0.91,0.92}
+\definecolor{provedPrior}{rgb}{0.76,0.86,0.95}
+\definecolor{provedNow}{rgb}{0.14,0.56,0.32}
+\definecolor{starGreen}{rgb}{0.10,0.76,0.38}
+\definecolor{softGreen}{rgb}{0.88,0.96,0.90}
+\definecolor{softTeal}{rgb}{0.88,0.94,0.96}
+\definecolor{softRed}{rgb}{0.97,0.88,0.88}
+
+\hypersetup{
+  pdftitle={The Carlen-Lieb-Reuvers (2016) Purity and Entropy Conjectures Are True for Fermionic Reduced Density Matrices},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakthm}%
+  {8pt plus 2pt minus 2pt}{8pt plus 2pt minus 2pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\newtheoremstyle{breakdef}%
+  {8pt plus 2pt minus 2pt}{8pt plus 2pt minus 2pt}{\normalfont}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakthm}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{breakdef}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dGamma}{d\Gamma}
+
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Swap}{\mathsf{S}}
+\newcommand{\avgf}{\overline{f}}
+
+\title[Carlen--Lieb--Reuvers Purity and Entropy Conjectures]{The Carlen--Lieb--Reuvers (2016) Purity and Entropy Conjectures Are True for Fermionic Reduced Density Matrices}
+\author{Dave Goel}
+\subjclass[2020]{Primary 81P40, 81V74; Secondary 47B10, 82B10, 94A17}
+\keywords{Carlen--Lieb--Reuvers conjecture, fermionic reduced density matrices, purity, von Neumann entropy, Slater determinants, Christiansen cumulant bound, quantum many-body theory}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 13, 2026. This version: December 13, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the sharp Carlen--Lieb--Reuvers (2016) purity and von Neumann entropy conjectures for the two-particle reduced density matrix ($k = 2$ and $k = N - 2$) of $N$-fermion states for every particle number $N \ge 3$ and every separable one-particle Hilbert space $\HH$, establishing $\Tr(\rho_k^2) \le \binom{N}{k}^{-1}$ and $S(\rho_k) \ge \log\binom{N}{k}$ for pure and mixed states together with unique pure Slater-determinant equality and explicit dimension-free pure-state linear stability. Simultaneously, we sharpen Christiansen's (2024) truncated two-body cumulant bound fivefold asymptotically to $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le (N + 14)\Delta$ for all $N \ge 2$, resolve every proper cut $1 \le k \le N - 1$ for $2 \le N \le 7$, prove sharp three-particle bounds ($k = 3, N - 3$) for all $N \ge 1{,}000$, and establish a self-contained proof for every fixed cut $k \ge 1$ and all $N \ge N_0(k)$ with dimension-uniform pure-state stability. We also exhibit an explicit $N = 4, d = 8$ obstruction to an earlier single-particle diagonalization proof step of Majtey et~al.\ (2016).
+\end{abstract}
+
+\section{Introduction and Main Theorems}\label{sec:intro}
+
+\subsection{Background and significance}
+
+Because identical fermions obey the Pauli exclusion principle, no pure $N$-fermion state $\psi \in \bigwedge^N \HH$ can factorize across particle partitions. Even the least correlated states---pure Slater determinants $\psi = u_1 \wedge \dots \wedge u_N$ formed from $N$ orthonormal orbitals---carry an irreducible baseline of entanglement: for every $1 \le k \le N - 1$, their trace-one $k$-particle reduced density matrix $\rho_k(\psi)$ is maximally mixed on the $\binom{N}{k}$-dimensional wedge subspace spanned by $k$-subsets of $\{u_1,\dots,u_N\}$, giving purity $\Tr(\rho_k^2) = \binom{N}{k}^{-1}$ and von Neumann entropy $S(\rho_k) = \log\binom{N}{k}$.
+
+For the one-particle marginal ($k = 1$, and by Schmidt duality $k = N - 1$), Coleman's theorem \cite{Col63} encodes the Pauli principle as the operator inequality $0 \le N \rho_1 \le I$, immediately yielding $\Tr(\rho_1^2) \le N^{-1}$ and $S(\rho_1) \ge \log N$ with unique pure Slater-determinant equality. For $k \ge 2$, however, the two-body operator $\Gamma_2 = \binom{N}{2}\rho_2$ is no longer bounded above by $I$: by Yang's theorem on off-diagonal long-range order \cite{Yan62}, its largest eigenvalue can approach $N/2$ for even $N$ (with ceiling $\lfloor N/2 \rfloor$ in general) on paired condensates as the orbital dimension grows, completely breaking the one-particle eigenvalue mechanism.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+
+\begin{scope}[yshift=7.25cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 5.25)
+    {(a) Asymptotic $k=2$ Purity Constant $C_2 := \limsup_{N\to\infty}\sup_{\psi} P_2(\psi)/\binom{N}{2}$};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 4.95);
+
+  \draw[fill=ruledPrior, draw=black!55, thin] (0.25, 4.46) rectangle (0.55, 4.70);
+  \node[anchor=west, font=\scriptsize] at (0.61, 4.58) {Ruled out (prior)};
+  \draw[fill=ruledNow, draw=black!75, thin] (3.25, 4.46) rectangle (3.55, 4.70);
+  \node[anchor=west, font=\scriptsize] at (3.61, 4.58) {Ruled out (stage)};
+  \draw[fill=unknownG, draw=black!55, thin] (6.35, 4.46) rectangle (6.65, 4.70);
+  \node[anchor=west, font=\scriptsize] at (6.71, 4.58) {Open region};
+  \filldraw[fill=white, draw=black, line width=0.80pt] (8.75, 4.58) circle (2.4pt);
+  \node[anchor=west, font=\scriptsize] at (8.91, 4.58) {CLR asympt.\ ($C_2=1$)};
+  \node[star, star points=5, star point ratio=2.25, fill=starGreen, draw=black, line width=0.65pt, inner sep=1.9pt] at (12.88, 4.58) {};
+  \node[anchor=west, font=\scriptsize] at (13.08, 4.58) {Proved exact ($C_2=1$)};
+
+  \node[anchor=east, align=right, font=\scriptsize] at (5.08, 3.74)
+    {\textbf{Carlen--Lieb--Reuvers}~\cite{CLR16}\\2016: CLR conj.\ ($\Rightarrow C_2=1$)};
+  \fill[ruledNow] (5.25, 3.42) rectangle (7.43, 4.06);
+  \fill[unknownG] (7.43, 3.42) rectangle (16.15, 4.06);
+  \draw[black!75, line width=0.65pt] (5.25, 3.42) rectangle (16.15, 4.06);
+  \node[font=\scriptsize\bfseries, text=white] at (6.30, 3.74) {Slater $\ge 1$};
+  \node[font=\scriptsize, text=black!85] at (11.72, 3.74) {No finite upper bound known (Yang condensates $<1$)};
+  \draw[-{Stealth[length=4pt]}, black!65, line width=0.7pt] (15.65, 3.74) -- (16.10, 3.74);
+
+  \node[anchor=east, align=right, font=\scriptsize] at (5.08, 2.76)
+    {\textbf{Christiansen 2024}~\cite{Chr24}\\$\|\gamma_2^\Psi\|_{\HS}\le\sqrt{5}\,N\Rightarrow C_2\le \tfrac{5}{2}$};
+  \fill[ruledPrior] (5.25, 2.44) rectangle (7.43, 3.08);
+  \fill[unknownG] (7.43, 2.44) rectangle (13.97, 3.08);
+  \fill[ruledNow] (13.97, 2.44) rectangle (16.15, 3.08);
+  \draw[black!75, line width=0.65pt] (5.25, 2.44) rectangle (16.15, 3.08);
+  \node[font=\scriptsize, text=black!85] at (10.70, 2.76) {Open interval: $1 \le C_2 \le 5/2$};
+  \node[font=\tiny\bfseries, text=white, align=center] at (15.06, 2.76) {Ruled out:\\[-1pt]$C_2 > 5/2$};
+
+  \node[anchor=east, align=right, font=\scriptsize] at (5.08, 1.78)
+    {\textbf{This paper (Thm.~\ref{thm:k2})}\\$C_2 = 1$ exact ($D_2 \ge c_N\Delta$)};
+  \fill[ruledPrior] (5.25, 1.46) rectangle (7.43, 2.10);
+  \fill[ruledNow] (7.43, 1.46) rectangle (13.97, 2.10);
+  \fill[ruledPrior] (13.97, 1.46) rectangle (16.15, 2.10);
+  \draw[black!75, line width=0.65pt] (5.25, 1.46) rectangle (16.15, 2.10);
+  \node[font=\scriptsize\bfseries, text=white] at (10.75, 1.78) {Ruled out: $C_2 > 1$ (all $N\ge 3$, all $d$)};
+  \node[font=\scriptsize, text=black!65] at (15.06, 1.78) {prior};
+
+  \draw[black, line width=1.20pt] (7.43, 1.12) -- (7.43, 4.16);
+  \draw[black!70, dashed, line width=0.80pt] (13.97, 1.12) -- (13.97, 3.18);
+  \filldraw[fill=white, draw=black, line width=0.90pt] (7.43, 3.74) circle (3.2pt);
+  \node[star, star points=5, star point ratio=2.25, fill=starGreen, draw=black, line width=0.75pt, inner sep=2.5pt] at (7.43, 1.78) {};
+
+  \draw[black!80, line width=0.70pt] (5.25, 1.12) -- (16.15, 1.12);
+  \foreach \xpos/\lbl in {5.25/0.5, 7.43/1, 9.61/1.5, 11.79/2, 13.97/2.5, 16.15/3.0} {
+    \draw[black!80, line width=0.65pt] (\xpos, 1.18) -- (\xpos, 1.04) node[below, font=\scriptsize] {$\lbl$};
+  }
+  \draw[black!18, thin] (0.30, 0.56) -- (16.20, 0.56);
+  \node[anchor=west, font=\scriptsize, text=black!85] at (0.30, 0.28)
+    {\textbf{Cumulant bound (Thm.~\ref{thm:cumulant}):} $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le (N+14)\Delta$ cuts Christiansen's $5N\Delta$ leading constant $5\times$ ($5 \to 1$).};
+\end{scope}
+
+\begin{scope}[yshift=0.00cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 6.80)
+    {(b) $(N, k)$ Phase Map of Sharp CLR Purity \& Entropy ($1 \le k \le \lfloor N/2\rfloor$)};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 6.50);
+
+  \draw[fill=provedPrior, draw=black!60, thin] (0.30, 6.02) rectangle (0.60, 6.26);
+  \node[anchor=west, font=\scriptsize] at (0.66, 6.14) {Prior proved ($k=1, N-1$:~\cite{Col63,CLR16})};
+  \draw[fill=provedNow, draw=black!75, thin] (6.95, 6.02) rectangle (7.25, 6.26);
+  \node[anchor=west, font=\scriptsize] at (7.31, 6.14) {Proved in \textbf{this paper} (Thms.~\ref{thm:k2}, \ref{thm:smallN}--\ref{thm:part2})};
+  \draw[fill=unknownG, draw=black!55, thin] (14.40, 6.02) rectangle (14.70, 6.26);
+  \node[anchor=west, font=\scriptsize] at (14.76, 6.14) {Open};
+
+  \fill[black!4] (1.65, 1.97) rectangle (3.25, 5.72);
+  \fill[black!4] (3.25, 2.79) rectangle (4.85, 5.72);
+  \fill[black!4] (4.85, 3.61) rectangle (6.45, 5.72);
+  \fill[black!4] (6.45, 4.43) rectangle (8.05, 5.72);
+  \node[align=center, font=\scriptsize\itshape, text=black!55] at (4.10, 4.95)
+    {Pure-state complementarity:\\[-1pt]$P_{N-k}=P_k$ for $k > N/2$};
+
+  \fill[unknownG] (6.45, 2.79) rectangle (8.85, 4.43);
+  \fill[unknownG] (8.05, 4.43) rectangle (8.85, 5.72);
+  \fill[unknownG] (9.40, 2.79) rectangle (16.15, 5.72);
+
+  \fill[provedPrior] (1.65, 1.15) rectangle (8.85, 1.97);
+  \fill[provedPrior] (9.40, 1.15) rectangle (16.15, 1.97);
+
+  \fill[provedNow] (3.25, 1.97) rectangle (8.85, 2.79);
+  \fill[provedNow] (9.40, 1.97) rectangle (16.15, 2.79);
+
+  \fill[provedNow] (4.85, 2.79) rectangle (6.45, 3.61);
+  \node[font=\scriptsize\bfseries, text=white] at (5.65, 3.20) {Thm.~\ref*{thm:smallN}};
+  \fill[provedNow] (10.65, 2.79) rectangle (16.15, 3.61);
+
+  \fill[provedNow] (12.45, 3.61) -- (16.15, 3.61) -- (16.15, 5.72) -- (14.55, 5.72)
+    .. controls (13.85, 4.95) and (13.10, 4.25) .. (12.45, 3.61) -- cycle;
+  \draw[black, dashed, line width=0.95pt] (12.45, 3.61)
+    .. controls (13.10, 4.25) and (13.85, 4.95) .. (14.55, 5.72);
+  \node[font=\scriptsize\bfseries, text=white, align=center] at (14.85, 4.46)
+    {Thm.~\ref*{thm:part2}\\(Part II)\\[-1pt]{\tiny fixed $k$}\\[-1pt]{\tiny $N\ge N_0(k)$}};
+
+  \node[font=\scriptsize, text=black!85] at (7.65, 3.20) {$8\le N\le 999$};
+  \node[font=\scriptsize, text=black!85, align=center] at (10.90, 4.92)
+    {\textbf{Open:} finite-$N$\\[-1pt]intermediate cuts\\[-1pt]{\tiny ($k\ge 4,\, N < N_0(k)$)}};
+  \node[anchor=east, font=\scriptsize\bfseries, text=black!85, fill=unknownG, inner sep=1.2pt] at (12.74, 4.20)
+    {$N = N_0(k)$};
+
+  \foreach \y in {1.15, 1.97, 2.79, 3.61, 4.43, 5.72} {
+    \draw[black!45, line width=0.45pt] (1.65, \y) -- (8.85, \y);
+    \draw[black!45, line width=0.45pt] (9.40, \y) -- (16.15, \y);
+  }
+  \foreach \i in {0,...,9} {
+    \pgfmathsetmacro{\xx}{1.65 + \i*0.80}
+    \draw[black!30, line width=0.35pt] (\xx, 1.15) -- (\xx, 5.72);
+  }
+  \draw[black, line width=0.95pt] (10.65, 2.79) -- (10.65, 3.61);
+  \draw[black!45, dashed, line width=0.55pt] (10.65, 1.15) -- (10.65, 2.79);
+  \draw[black!85, line width=1.05pt]
+    (1.65, 1.97) -- (3.25, 1.97) -- (3.25, 2.79) -- (4.85, 2.79) -- (4.85, 3.61) -- (6.45, 3.61) -- (6.45, 4.43) -- (8.05, 4.43) -- (8.05, 5.72);
+
+  \node[font=\scriptsize\bfseries, text=blue!38!black] at (5.25, 1.56) {Prior: $k=1$ (all $N\ge 2$, all $d$)};
+  \node[font=\scriptsize\bfseries, text=blue!38!black] at (13.42, 1.56) {Prior: $k=1, N-1$ (all $N\ge 2$, all $d$)};
+  \node[font=\scriptsize\bfseries, text=white] at (6.05, 2.38) {Thm.~\ref*{thm:k2}: $k=2$, all $N\ge 3$ (all $d$)};
+  \node[font=\scriptsize\bfseries, text=white] at (13.40, 2.38) {Thm.~\ref*{thm:k2}: all $N \ge 3$, $D_2 \ge c_N\Delta$};
+  \node[font=\scriptsize\bfseries, text=white] at (13.42, 3.20) {Thm.~\ref*{thm:k3}: $k=3$, all $N \ge 1{,}000$ (all $d$)};
+
+  \draw[black!85, line width=0.75pt] (1.65, 1.15) rectangle (8.85, 5.72);
+  \draw[black!85, line width=0.75pt] (9.40, 1.15) rectangle (16.15, 5.72);
+  \foreach \yb in {1.56, 2.38, 3.20, 4.02, 5.05} {
+    \node[font=\scriptsize, text=black!55] at (9.125, \yb) {$\cdots$};
+  }
+
+  \node[anchor=east, font=\scriptsize] at (1.54, 1.56) {$k=1$};
+  \node[anchor=east, font=\scriptsize] at (1.54, 2.38) {$k=2$};
+  \node[anchor=east, font=\scriptsize] at (1.54, 3.20) {$k=3$};
+  \node[anchor=east, font=\scriptsize] at (1.54, 4.02) {$k=4$};
+  \node[anchor=east, font=\scriptsize] at (1.54, 5.08) {$k\ge 5$};
+  \node[rotate=90, font=\scriptsize\bfseries, text=black!85] at (0.36, 3.44) {Marginal cut size $k$};
+
+  \foreach \n/\idx in {2/0, 3/1, 4/2, 5/3, 6/4, 7/5, 8/6, 9/7, 10/8} {
+    \pgfmathsetmacro{\xc}{1.65 + (\idx + 0.5)*0.80}
+    \node[anchor=north, font=\scriptsize] at (\xc, 1.06) {$\n$};
+  }
+  \node[anchor=north, font=\scriptsize] at (9.125, 1.06) {$//$};
+  \node[anchor=north, font=\scriptsize] at (10.65, 1.06) {$1{,}000$};
+  \node[anchor=north, font=\scriptsize] at (13.35, 1.06) {$N_0(k)$};
+  \node[anchor=north, font=\scriptsize] at (15.72, 1.06) {$\to \infty$};
+  \node[anchor=south, font=\scriptsize\bfseries, text=black!85] at (8.90, 0.14)
+    {Particle number $N$ (arbitrary separable one-particle Hilbert space $\mathcal{H}$)};
+\end{scope}
+\end{tikzpicture}
+\caption{Progress on the Carlen--Lieb--Reuvers purity and entropy conjectures across particle numbers $N$ and cuts $k$ in arbitrary separable one-particle Hilbert space $\HH$. Panel~(a): chronological progression of the asymptotic $k = 2$ purity ratio $C_2 = \limsup_{N\to\infty}\sup_{\psi} P_2(\psi)/\binom{N}{2}$ (where $C_2 = 1$ is the asymptotic consequence of the sharp Carlen--Lieb--Reuvers conjecture \cite{CLR16}, where no finite upper bound was known) through Christiansen \cite{Chr24} ($C_2 \le 5/2$) to Theorem~\ref{thm:k2} ($C_2 = 1$ exact for all $N \ge 3$ with explicit pure-state stability $D_2 \ge c_N \Delta$), alongside Theorem~\ref{thm:cumulant}'s fivefold asymptotic sharpening of Christiansen's truncated two-body cumulant bound. Panel~(b): $(N, k)$ phase map ($1 \le k \le \lfloor N/2\rfloor$ by pure-state complementarity $P_{N-k} = P_k$; mixed states follow by convexity of purity and concavity of entropy), comparing prior one-particle results \cite{Col63,CLR16} (pale blue) against the regimes proved in Theorems~\ref{thm:k2} and~\ref{thm:smallN}--\ref{thm:part2} (dark green) and the remaining open finite-$N$ intermediate-cut window (grey).}
+\label{fig:overview}
+\end{figure}
+
+
+A decade ago, Carlen, Lieb, and Reuvers \cite[Conjectures~2.4 and~2.5]{CLR16} conjectured that Slater determinants maximize two-particle purity and minimize two-particle von Neumann entropy for all $N \ge 3$ and all one-particle Hilbert spaces $\HH$ (where the display of \cite[Conjecture~2.5]{CLR16} prints $\Tr[\gamma_2^2] \ge \binom{N}{2}^{-1}$ while the accompanying prose specifies that Slater determinants maximize the Hilbert--Schmidt norm), and Reuvers \cite[Conjecture~5.10]{Reu18} formulated the general-$k$ conjecture across every cut $1 \le k \le N - 1$:
+\begin{equation}\label{eq:clr-conj}
+\Tr\bigl(\rho_k(\rho)^2\bigr) \;\le\; \frac{1}{\binom{N}{k}} \qquad\text{and}\qquad S\bigl(\rho_k(\rho)\bigr) \;\ge\; \log\binom{N}{k}.
+\end{equation}
+Subsequent work by Christiansen \cite{Chr24} and Visconti \cite{Vis26} established the optimal $N$-scaling $\|\Gamma_k\|_{\HS} \le C_k N^{k/2}$ up to non-sharp prefactors---notably Christiansen's two-body bound $\|\gamma_2^\Psi\|_{\HS} \le \sqrt{5}\,N$ (asymptotically a factor $\sqrt{5/2}$ above the Slater value $\sqrt{2N(N-1)}$) and his truncated two-body cumulant bound $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le 5N\Delta$---yet the sharp Slater constant remained open uniformly in orbital dimension $d = \dim\HH$ for every interior cut $2 \le k \le N - 2$ with $N \ge 4$.
+
+\begin{table}[!t]
+\centering
+\caption{Comparison of prior fermionic reduced-density-matrix bounds with the results proved in this paper.}
+\label{tab:comparison}
+\renewcommand{\arraystretch}{1.20}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.37\textwidth} @{}}
+\toprule
+\textbf{Problem / Regime} & \textbf{Best result before this paper} & \textbf{New result (this paper)} \\
+\midrule
+Sharp CLR $k = 2, N-2$ (all $N \ge 3$, all separable $\HH$) &
+\textbf{Open for $N \ge 4$ uniformly in $d$.} Christiansen \cite{Chr24} proved $\|\gamma_2^\Psi\|_{\HS} \le \sqrt{5}\,N$ (asymptotically $\sqrt{5/2}$ above Slater); Lemm \cite{Lem24} treated leading order for $d \le N + \log N$. &
+\textbf{Completely proved} (Theorem~\ref{thm:k2}): $\Tr(\rho_k^2) \le \binom{N}{k}^{-1}$ and $S(\rho_k) \ge \log\binom{N}{k}$ for all $N \ge 3$ and all separable $\HH$, unique pure Slater equality, explicit stability $D_2 \ge c_N\Delta$. \\
+\addlinespace[4pt]
+Truncated 2-body cumulant bound ($N \ge 2$) &
+$\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le 5N\Delta$ \cite[Theorem~2]{Chr24}; $Q_4^2 \le 5NF_1/16$ \cite{GHW26}. &
+\textbf{Fivefold asymptotic sharpening} (Theorem~\ref{thm:cumulant}): $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le (N + 14)\Delta$ for all $N \ge 2$ (strictly sharper for all $N \ge 4$); tightens \cite{GHW26} to $Q_4^2 \le (N + 14)F_1/16$. \\
+\addlinespace[4pt]
+All proper cuts $1 \le k \le N-1$ at small~$N$ &
+$k \in \{1, N-1\}$ only \cite{Col63,CLR16}; $(4,2),(5,2),(6,2),(7,2)$ and middle cuts $(6,3),(7,3),(7,4)$ open. &
+\textbf{Completely proved for $2 \le N \le 7$} (Theorem~\ref{thm:smallN}): all proper cuts with explicit stability ($D_3 \ge \frac{66}{209}\Delta$ at $N=6$, $D_3=D_4 \ge \frac{5}{8}\Delta$ at $N=7$) plus exact particle--hole identity. \\
+\addlinespace[4pt]
+Sharp CLR $k = 3, N-3$ (explicit large $N$) &
+Non-sharp scaling $\|\Gamma_3\|_{\HS} \le C_3 N^{3/2}$ \cite{Vis26}. &
+\textbf{Proved for all $N \ge 1{,}000$} (Theorem~\ref{thm:k3}): sharp purity, entropy, and unique pure Slater equality in all separable $\HH$. \\
+\addlinespace[4pt]
+Sharp general-$k$ CLR \cite[Conj.~5.10]{Reu18} (fixed $k \ge 1$) &
+Non-sharp scaling $\|\Gamma_k\|_{\HS} \le C_k N^{k/2}$ \cite{Vis26}; sharp constant open for all $k \ge 2$. &
+\textbf{Proved for every fixed $k \ge 1$ and $N \ge N_0(k)$} (Theorem~\ref{thm:part2}, self-contained): dimension-independent $N_0(k)$, unique Slater equality, stability $D_k \ge c_k\binom{N-1}{k-1} m(\psi)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In this paper we completely resolve the Carlen--Lieb--Reuvers two-particle purity and entropy conjectures for every $N \ge 3$ and every separable $\HH$, sharpen Christiansen's cumulant leading constant fivefold, prove every proper cut for $2 \le N \le 7$, prove the sharp three-particle bound for all $N \ge 1{,}000$, and prove the sharp general-$k$ conjecture for every fixed cut $k \ge 1$ above a dimension-independent threshold $N_0(k)$. Figure~\ref{fig:overview} and Table~\ref{tab:comparison} summarize the advance from prior literature to our main theorems.
+
+\subsection{Statement of main theorems}\label{sec:theorems}
+
+Let $\HH$ be a separable complex one-particle Hilbert space (finite- or infinite-dimensional, $d = \dim\HH \ge N$), and let $\psi \in \bigwedge^N \HH$ be a normalized pure $N$-fermion state ($\|\psi\| = 1$). For $1 \le k \le N - 1$, let $\rho_k(\psi)$ denote the trace-one $k$-particle reduced density matrix on $\bigwedge^k \HH$ ($\Tr \rho_k = 1$), and define the exterior-basis $k$-RDM $\Gamma_k(\psi) := \binom{N}{k}\rho_k(\psi)$ ($\Tr \Gamma_k = \binom{N}{k}$), its purity functional $P_k(\psi) := \Tr(\Gamma_k(\psi)^2) = \binom{N}{k}^2 \Tr(\rho_k(\psi)^2)$, its purity deficit $D_k(\psi) := \binom{N}{k} - P_k(\psi)$, and its one-particle deficit
+\[
+\Delta(\psi) \;:=\; D_1(\psi) \;=\; N - P_1(\psi) \;=\; \Tr\bigl[\Gamma_1(\psi)\bigl(I - \Gamma_1(\psi)\bigr)\bigr] \;\ge\; 0.
+\]
+For a pure state $\psi$, let $\gamma_1^\Psi \equiv \Gamma_1$ and let $H \equiv \gamma_2^\Psi$ denote the ordered-pair two-body operator on $\HH \otimes \HH$ in Christiansen's convention \cite[Eq.~(1.2)]{Chr24}, with matrix elements $H_{kl,mn} = \langle a_l a_k \psi, a_n a_m \psi \rangle$ (inner product linear in the second slot), $\Tr(H) = N(N-1)$, $\|H\|_{\op} \le 2\lfloor N/2 \rfloor \le N$ \cite{Yan62}, and $\|H\|_{\HS}^2 = 4 P_2(\psi)$. Let $A$ denote the one-body annihilation Gram matrix $A_{ij} = \langle a_i \psi, a_j \psi \rangle = (\Gamma_1)^T$ (coinciding with $\Gamma_1$ in natural orbitals), let $\Swap$ denote the swap of the two orbital slots, and let $H_0 := (I - \Swap)(A \otimes A)$ and $C \equiv \gamma_2^{\Psi,T} := H - H_0$ denote the Hartree--Fock reference and truncated two-body cumulant \cite[Eq.~(1.15)]{Chr24}, with $L := \|C\|_{\HS}^2 = 4\|\Gamma_2 - \bigwedge^2 \Gamma_1\|_{\HS}^2$.
+
+For a pure Slater determinant $\psi = u_1 \wedge \dots \wedge u_N$, $\Gamma_k(\psi)$ is an orthogonal projection of rank $\binom{N}{k}$, so $P_k(\psi) = \binom{N}{k}$, $\Tr(\rho_k^2) = \binom{N}{k}^{-1}$, $S(\rho_k) = \log\binom{N}{k}$, $\Delta = 0$, and $C = 0$. (At the full-system cut $N = k = 2$, $\rho_2 = |\psi\rangle\langle\psi|$ has purity $1 = \binom{2}{2}^{-1}$ for every pure two-fermion state, so Slater uniqueness at $k = 2$ begins at $N \ge 3$.)
+
+\begin{theorem}[Complete resolution of sharp CLR $k = 2$ for all $N \ge 3$ and all separable $\HH$]\label{thm:k2}
+For every integer $N \ge 3$, every separable complex Hilbert space $\HH$, and every normalized $N$-fermion density operator $\rho$ (pure or mixed) on $\bigwedge^N \HH$,
+\begin{equation}\label{eq:thm-k2}
+\Tr\bigl(\rho_k(\rho)^2\bigr) \;\le\; \frac{1}{\binom{N}{k}}
+\qquad\text{and}\qquad
+S\bigl(\rho_k(\rho)\bigr) \;\ge\; \log\binom{N}{k}
+\qquad \bigl(k \in \{2, N - 2\}\bigr),
+\end{equation}
+with equality in either inequality if and only if $\rho = |\psi\rangle\langle\psi|$ is a pure Slater determinant. Moreover, for every unit pure state $\psi \in \bigwedge^N \HH$, the purity deficit obeys the dimension-free linear stability bound $D_2(\psi) \ge c_N \Delta(\psi)$ with explicit $c_N > 0$ for all $N \ge 3$:
+\begin{gather*}
+c_3 = 1, \qquad
+c_4 = \frac{3}{2} - \frac{13\sqrt{6}}{24} > \frac{1}{6}, \qquad
+c_5 = \frac{6}{13}, \\
+c_6 = \frac{583{,}561{,}061}{193{,}730{,}715{,}648} > 3.01 \times 10^{-3}, \qquad
+c_7 = \frac{49{,}709}{354{,}294} > 0.140, \\
+c_N = \frac{17N^2 - 135N + 51}{84N - 102} \quad (N \ge 8),
+\end{gather*}
+together with the asymptotically sharper stability bound $4 D_2(\psi) \ge (N - 16)\Delta(\psi)$.
+\end{theorem}
+
+\begin{theorem}[Fivefold asymptotic sharpening of Christiansen's truncated two-body cumulant bound]\label{thm:cumulant}
+For every integer $N \ge 2$, every separable complex Hilbert space $\HH$, and every unit pure $N$-fermion state $\psi \in \bigwedge^N \HH$, the truncated two-body operator $C = \gamma_2^{\Psi,T} = \gamma_2^\Psi - (I - \Swap)(A \otimes A)$ satisfies
+\begin{equation}\label{eq:thm-cumulant}
+\|\gamma_2^{\Psi,T}\|_{\HS}^2 \;\le\; (N + 14)\,\Tr\bigl(\gamma_1^\Psi(I - \gamma_1^\Psi)\bigr) \;=\; (N + 14)\Delta(\psi).
+\end{equation}
+In the identical ordered-pair normalization of Christiansen \cite[Theorem~2]{Chr24} ($\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le 5N\Delta$), this improves the asymptotic leading coefficient in the squared Hilbert--Schmidt norm fivefold (equivalently $\sqrt{5} \to 1$ unsquared; strictly sharper than $5N\Delta$ for every $N \ge 4$). In the notation of Gupta, Haghighian, and Whitfield \cite[Eqs.~(129)--(135)]{GHW26}, \eqref{eq:thm-cumulant} immediately tightens $Q_4^2 \le 5N F_1/16$ to $Q_4^2 \le (N + 14)F_1/16$ (and $Q_4^2 \le (N+14)N(M-N)/(4M)$ at maximal first antiflatness, where $M = \dim\HH$ in \cite{GHW26}) for every $N \ge 4$.
+\end{theorem}
+
+\begin{theorem}[All proper nonempty cuts for $2 \le N \le 7$ and exact particle--hole identity]\label{thm:smallN}
+\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item For every integer $2 \le N \le 7$, every proper nonempty cut $1 \le k \le N - 1$, every separable complex Hilbert space $\HH$, and every normalized $N$-fermion state $\rho$ (pure or mixed) on $\bigwedge^N \HH$,
+\[
+\Tr\bigl(\rho_k(\rho)^2\bigr) \;\le\; \frac{1}{\binom{N}{k}}
+\qquad\text{and}\qquad
+S\bigl(\rho_k(\rho)\bigr) \;\ge\; \log\binom{N}{k},
+\]
+with equality in either inequality if and only if $\rho$ is a pure Slater determinant. For pure states, the middle cuts satisfy the explicit stability bounds $D_3(\psi) \ge \frac{66}{209}\Delta(\psi)$ at $N = 6$ and $D_3(\psi) = D_4(\psi) \ge \frac{5}{8}\Delta(\psi)$ at $N = 7$.
+\item In finite orbital dimension $d = \dim\HH \ge N$, the antiunitary Hodge-dual hole state $\star\psi \in \bigwedge^{d-N}\CC^d$ satisfies $\Delta(\star\psi) = \Delta(\psi)$ and the exact two-particle deficit identity
+\begin{equation}\label{eq:particle-hole}
+D_2(\star\psi) \;=\; D_2(\psi) + (d - 2N)\Delta(\psi),
+\end{equation}
+with the pair operator understood as zero (so $P_2(\star\psi) = D_2(\star\psi) = 0$) when $d - N < 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp CLR $k = 3$ for all $N \ge 1{,}000$ and all separable $\HH$]\label{thm:k3}
+For every integer $N \ge 1{,}000$, every separable complex Hilbert space $\HH$, and every normalized $N$-fermion state $\rho$ (pure or mixed) on $\bigwedge^N \HH$,
+\[
+\Tr\bigl(\rho_k(\rho)^2\bigr) \;\le\; \frac{1}{\binom{N}{k}}
+\qquad\text{and}\qquad
+S\bigl(\rho_k(\rho)\bigr) \;\ge\; \log\binom{N}{k}
+\qquad \bigl(k \in \{3, N - 3\}\bigr),
+\]
+with equality in either inequality if and only if $\rho$ is a pure Slater determinant.
+\end{theorem}
+
+\begin{theorem}[Sharp purity, entropy, and stability for every fixed cut $k \ge 1$ and all $N \ge N_0(k)$]\label{thm:part2}
+For every fixed integer $k \ge 1$, there exist a particle-number threshold $N_0(k) > k$ and a constant $c_k > 0$, both independent of the orbital dimension (and non-explicit, obtained via sequential rigidity in Section~\ref{sec:part2}), such that for every $N \ge N_0(k)$, every separable complex Hilbert space $\HH$, and every normalized $N$-fermion state $\rho$ (pure or mixed) on $\bigwedge^N \HH$,
+\[
+\Tr\bigl(\rho_j(\rho)^2\bigr) \;\le\; \frac{1}{\binom{N}{j}}
+\qquad\text{and}\qquad
+S\bigl(\rho_j(\rho)\bigr) \;\ge\; \log\binom{N}{j}
+\qquad \bigl(j \in \{k, N - k\}\bigr),
+\]
+with equality in either inequality if and only if $\rho$ is a pure Slater determinant. Moreover, for every unit pure state $\psi \in \bigwedge^N \HH$ with $N \ge N_0(k)$, the deficit obeys the dimension-uniform stability bound
+\[
+D_k(\psi) \;\ge\; c_k \binom{N - 1}{k - 1} m(\psi),
+\]
+where $m(\psi) := N - \sum_{i=1}^N x_i(\psi)$ is the mean particle--hole excitation count outside the $N$ leading natural orbitals (at $k = 1$, $D_1 = \Delta \ge m$ holds for all $N \ge 2$ with $c_1 = 1$). No uniformity in a growing cut $k$ (such as $k \sim N/2$) is asserted; the intermediate finite-$N$ regime remains open.
+\end{theorem}
+
+\begin{remark}[Relation between Part~I and Part~II thresholds]\label{rem:thresholds}
+For purity, entropy, and Slater uniqueness (without asserting the quadratic-in-$N$ stability scaling $c_k\binom{N-1}{k-1}m(\psi)$ at $k = 3$), Theorems~\ref{thm:k2} and~\ref{thm:k3} supply the explicit dimension-free thresholds $N \ge 3$ at $k = 2$ and $N \ge 1{,}000$ at $k = 3$; Theorem~\ref{thm:k2} also implies $D_2 \ge c_2 (N-1)m$ for all $N \ge 3$ with $c_2 = \min_{N \ge 3} c_N/(N-1) = c_6/5 > 6 \times 10^{-4}$. The Part~II proof of Theorem~\ref{thm:part2} in Section~\ref{sec:part2} is completely self-contained and independent of Part~I.
+\end{remark}
+
+\section{Literature Context and Clarification of Majtey et al.\ (2016)}\label{sec:lit}
+
+Prior to this work, the sharp Carlen--Lieb--Reuvers purity and entropy conjectures remained open uniformly in orbital dimension $d$ for every interior cut $2 \le k \le N - 2$ with $N \ge 4$:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Carlen, Lieb, and Reuvers \cite{CLR16} and Reuvers \cite{Reu18}:} Carlen, Lieb, and Reuvers formulated the sharp two-particle entropy and purity conjectures \cite[Conjectures~2.4--2.5]{CLR16} and the weaker asymptotic conjecture $S(\rho_2) \ge 2\ln N + O(1)$ \cite[Conjecture~2.6]{CLR16}, noting in the discussion around Conjecture~2.5 (alongside the pairing-state asymptotics $S(\gamma_2) \asymp 2\ln M$ and Schatten-$p$ optimization in \cite[Remark~3.5]{CLR16}) that Yang pair condensates remain below Slater determinants in purity; their Theorem~2.7 and Corollaries~2.8--2.9 treat largest eigenvalues and antisymmetrizer norms (giving only $S(\rho_2) \ge \ln N + O(1)$) rather than sharp $k$-RDM purity. Reuvers \cite[Conjecture~5.10]{Reu18} formulated both the general-$k$ purity and entropy conjectures across arbitrary particle cuts $k$ (extending an earlier entropy-only formulation in \cite{Lem24}; we follow \cite{Vis26} in attributing $k = 2$ to \cite{CLR16} and general $k \ge 2$ to \cite{Reu18}). Earlier fermionic entanglement studies \cite{SCKLL01,GM04,PMD09,SL14} focused on Slater-rank criteria and small systems ($N = 2, 3$).
+\item \emph{Lemm \cite{Lem24}:} In the original preprint (\href{https://arxiv.org/abs/1702.02360v1}{arXiv:1702.02360v1}, Theorem~2.6 and Remark~2.8(i)--(ii)), established the asymptotic $O(1)$-error bound $S(\rho_2) \ge 2\log N + O(1)$ when $d - N = O(1)$, the leading-order bound $S(\rho_2) \ge 2\log N + o(\log N)$ when $d \le N + \log N$, and an earlier general-$k$ entropy-only conjecture. In the streamlined published version (\href{https://arxiv.org/abs/1702.02360v2}{arXiv:1702.02360v2}, Theorem~1.1 and Corollary~1.2), proved concavity and monotonicity of $k \mapsto S(\rho_k)$ up to $\lfloor N/2 \rfloor$ and propagated Christiansen's $\log((N-1)^2/5)$ entropy benchmark to all interior cuts $2 \le k \le N - 2$.
+\item \emph{Christiansen \cite{Chr24,Chr25}:} Proved $\|\gamma_2^\Psi\|_{\HS} \le \sqrt{5}\,N$ (asymptotically $\sqrt{5/2}$ above the Slater value $\sqrt{2N(N-1)}$, with finite-$N$ ratio carrying an additional $\sqrt{N/(N-1)}$ factor), thereby settling the weaker asymptotic Conjecture~2.6 of \cite{CLR16} via $S(\rho_2) \ge \log((N-1)^2/5)$ while leaving the sharp Conjectures~2.4--2.5 open, together with the truncated cumulant bound $\|\gamma_2^{\Psi,T}\|_{\HS} \le \sqrt{5N\Delta}$ \cite[Theorem~2]{Chr24}, building on classical Hartree--Fock correlation estimates of Bach \cite{Bac92} and Graf--Solovej \cite{GS94}. His follow-up \cite{Chr25} refines Yang's operator-norm bound via eigenvector canonical forms rather than the Hilbert--Schmidt constant.
+\item \emph{Visconti \cite{Vis26}:} Extended Christiansen's scaling to all $k$-RDMs with $\|\Gamma_k\|_{\HS} \le C_k N^{k/2}$ for non-sharp $C_k$, explicitly leaving the sharp constant open.
+\item \emph{Reuvers \cite{Reu26}:} Proved exact coherent-state majorization and minimal output entropy for covariant $U(d)$ channels adding or removing a single Young-diagram box ($k = 1$ / $N - 1$, generalizing Pauli's principle and Coleman's theorem), without addressing $k \ge 2$.
+\item \emph{Gupta, Haghighian, and Whitfield \cite{GHW26}:} Formulated extremization of quartic Majorana Wick errors for maximally antiflat fixed-$N$ fermionic states as a $2$-RDM purity problem and applied Christiansen's bound to obtain $Q_4^2 \le 5N F_1/16$ \cite[Eqs.~(129)--(135)]{GHW26}, which Theorem~\ref{thm:cumulant} sharpens to $Q_4^2 \le (N + 14)F_1/16$ for every $N \ge 4$.
+\end{itemize}
+
+\subsection{Primary-source clarification of Majtey et al.\ (2016)}\label{sec:majtey}
+
+Majtey, Bouvrie, Vald\'es-Hern\'andez, and Plastino \cite[Appendix~A, Eq.~(A16)]{MBVP16} asserted $\Tr(\rho_k^2) \le \binom{N}{k}^{-1}$ with Slater equality, and downstream work (e.g.\ \cite[p.~5]{JDCVM25}) has cited that statement. Direct inspection of \cite[Appendix~A]{MBVP16} reveals an unaddressed step: after proving the single-particle-basis diagonal inequality $\sum_{\mathbf{k}} G_{\mathbf{k}}^2 \le \binom{N}{k}^{-1}$ \cite[Eq.~(A15)]{MBVP16}, the derivation states that because no restriction was placed on the single-particle basis $\{|i\rangle\}$, Eq.~(A15) holds in the eigenbasis of $\rho_k$, where $\sum_{\mathbf{k}} G_{\mathbf{k}}^2 = \Tr\rho_k^2$.
+
+That inference (already questioned in \cite{Reu18}) assumes that some single-particle unitary rotation diagonalizes the correlated $k$-body operator $\rho_k$, which fails in general; Proposition~\ref{prop:majtey} gives a concrete finite-dimensional obstruction.
+
+\begin{proposition}[Explicit $N = 4, d = 8$ single-particle diagonalization obstruction]\label{prop:majtey}
+For $N = 4$ and $d = 8$, partition an orthonormal basis of $\CC^8$ into four disjoint pairs $b_1, \dots, b_4 \in \bigwedge^2 \CC^8$ (so $b_r = e_{2r-1} \wedge e_{2r}$), let
+\[
+\psi \;=\; \frac{1}{\sqrt{6}} \sum_{1 \le r < s \le 4} b_r \wedge b_s \;\in\; \bigwedge^4 \CC^8
+\]
+be the uniform antisymmetrized geminal power (AGP) state, and set $v = \frac{1}{2}\sum_{r=1}^4 b_r$. Then $\rho_2(\psi) = \frac{1}{36}I + \frac{2}{9}|v\rangle\langle v|$ on the $28$-dimensional space $\bigwedge^2 \CC^8$, so $\rho_2(\psi)$ has largest eigenvalue $\frac{1}{4}$. By contrast, for every orthonormal single-particle basis $\{u_i\}_{i=1}^8$ of $\CC^8$ and every Slater pair $u_i \wedge u_j$ ($i < j$),
+\[
+\langle u_i \wedge u_j \mid \rho_2(\psi) \mid u_i \wedge u_j \rangle \;\le\; \frac{1}{12} \;<\; \frac{1}{4}
+\]
+(and every pure $4$-fermion state obeys $\langle u_i \wedge u_j \mid \rho_2 \mid u_i \wedge u_j \rangle \le \frac{1}{6}$ universally). Hence no single-particle basis rotation can contain $v$ or diagonalize $\rho_2(\psi)$.
+\end{proposition}
+
+\begin{proof}
+Direct contraction gives $\Gamma_2(\psi) = \frac{1}{6} I_{\bigwedge^2\CC^8} + \frac{4}{3} |v\rangle\langle v|$, hence $\langle v \mid \Gamma_2(\psi) \mid v \rangle = \frac{3}{2}$ and $\rho_2(\psi) = \frac{1}{6}\Gamma_2(\psi) = \frac{1}{36} I + \frac{2}{9} |v\rangle\langle v|$ has top eigenvalue $\frac{1}{36} + \frac{2}{9} = \frac{1}{4}$. For any orthonormal pair $u_i, u_j \in \CC^8$, the skew-symmetric coefficient matrix of $v$ has singular values $\frac{1}{2}$ (multiplicity $8$), so $|\langle u_i \wedge u_j, v \rangle| \le \frac{1}{2}$, giving $\langle u_i \wedge u_j \mid \rho_2(\psi) \mid u_i \wedge u_j \rangle = \frac{1}{36} + \frac{2}{9}|\langle u_i \wedge u_j, v \rangle|^2 \le \frac{1}{36} + \frac{1}{18} = \frac{1}{12}$. (Universally, $\langle u_i \wedge u_j \mid \Gamma_2 \mid u_i \wedge u_j \rangle = \langle n_i n_j \rangle \le 1$, so $\langle u_i \wedge u_j \mid \rho_2 \mid u_i \wedge u_j \rangle \le \binom{4}{2}^{-1} = \frac{1}{6}$.)
+\end{proof}
+
+Thus the passage from Eq.~(A15) to Eq.~(A16) in \cite{MBVP16} is obstructed already at $N = 4, d = 8$. Theorem~\ref{thm:k2} supplies a complete, rigorous proof of the sharp $k = 2$ bound for all $N \ge 3$ and all separable $\HH$.
+
+\section{Structure of the Proofs and Global Notation}\label{sec:structure}
+
+The paper is organized into two independent parts plus an exact-rational appendix:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Part~I (Sections~\ref{sec:k2-proof} and~\ref{sec:k3-proof})} gives explicit, non-asymptotic proofs of Theorems~\ref{thm:k2}--\ref{thm:k3}. Section~\ref{sec:k2-proof} is completely self-contained and proves Theorems~\ref{thm:k2}--\ref{thm:smallN}: centered cubic anticommutator and realignment estimates (\S\ref{sec:k2-norms}--\S\ref{sec:k2-proj}) yield the fivefold cumulant bound \eqref{eq:thm-cumulant} and $k = 2$ stability for all $N \ge 8$ (\S\ref{sec:k2-largeN}); four exact rational certificates close $N = 6, 7$ (\S\ref{sec:k2-67}); alternating exterior-product and complex-Gaussian orbital-contraction identities independently close $N \le 5$ and all middle cuts for $N = 6, 7$ (\S\ref{sec:k2-ext}--\S\ref{sec:k2-gauss}); and finite orbital truncation and convexity complete the proofs alongside the exact Hodge-dual particle--hole identity of Theorem~\ref{thm:smallN}(2) (\S\ref{sec:k2-complete}). Section~\ref{sec:k3-proof} builds on Theorems~\ref{thm:k2} and~\ref{thm:cumulant} via $\mathfrak{su}(2)$ two-copy transfer moments and a Schatten-$4$ analysis of states with near-maximal pair eigenvalue to prove Theorem~\ref{thm:k3} ($k = 3$ for all $N \ge 1{,}000$).
+\item \textbf{Part~II (Section~\ref{sec:part2})} proves Theorem~\ref{thm:part2} (every fixed cut $k \ge 1$ for all $N \ge N_0(k)$) completely independently of Part~I via a finite adaptive variance-reduction branching tree (requiring no limit $C^*$-algebra), an approximate Wick formula retaining gauge-breaking pairing, simplex rigidity, and particle--hole local stability.
+\item \textbf{Section~\ref{sec:discussion}} discusses the remaining open finite-$N$ and growing-$k$ frontier, and \textbf{Appendix~\ref{app:rational}} documents and lists in full the standalone exact-rational checker \texttt{close\_two.py} verifying all four rational branches of Section~\ref{sec:k2-67}.
+\end{itemize}
+
+To avoid any symbol collisions across independent sections, we reserve $\Gamma_k, P_k, D_k, \Delta$ exclusively for $k$-RDM quantities; $x_1 \ge x_2 \ge \dots \ge 0$ for natural one-particle occupations; $A, H, C, L = \Tr(C^2), g = A(I-A)$ for the one- and two-body Gram and cumulant operators; $K_C, Z_C = \Tr_2(C^2), R_C = \Tr(Z_C^2)$ in Section~\ref{sec:k2-proof} versus $K_H, Z_H = \Tr_2(H^2), R_H = \Tr(Z_H^2)$ in Section~\ref{sec:k3-proof}; $\dGamma(Y) = \sum_{l,m} Y_{lm} a_l^\dagger a_m$ for second quantization of a one-body matrix $Y$; $\mathcal{B}$ for the positive-spectrum two-body realignment operator; $m_N := 2(N-1)$ in Section~\ref{sec:k2-proof}; and $m(\psi) := N - \sum_{i=1}^N x_i(\psi)$ exclusively for the mean particle--hole excitation count. All other auxiliary scalar or vector symbols (such as $a, b, f, u, z$) are strictly local to the subsection in which they are introduced.
+
+\section{Proofs of \texorpdfstring{Theorems~\ref{thm:k2}--\ref{thm:smallN}}{Theorems 1.1--1.3}}\label{sec:k2-proof}
+
+In this section we prove Theorems~\ref{thm:k2}, \ref{thm:cumulant}, and~\ref{thm:smallN}. Specifically, for every state $\rho$ on $\bigwedge^N \HH$ with $N \ge 3$ and no restriction on $\dim\HH$, we prove
+\begin{equation}\label{eq:KP}
+\Tr(\rho_k^2) \;\le\; \binom{N}{k}^{-1}, \qquad S(\rho_k) \;\ge\; \log\binom{N}{k}
+\end{equation}
+for $k \in \{2, N - 2\}$ and at every proper nonempty cut $1 \le k \le N - 1$ for $2 \le N \le 7$, with equality characterizing pure Slater determinants. For every pure state and $N \ge 2$, we prove
+\begin{equation}\label{eq:KC}
+\|C\|_{\HS}^2 \;\le\; (N + 14)\Delta, \qquad C \;=\; H - (I - \Swap)(A \otimes A),
+\end{equation}
+in the ordered-pair convention of \cite[Eqs.~(1.5), (1.6), (1.15) and Theorem~2]{Chr24}. No numerical optimization output is used anywhere in the proofs.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+
+\begin{scope}[yshift=6.85cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 6.02)
+    {(a) Linear Stability Constant $c_N$ in $D_2(\psi) \ge c_N \Delta(\psi)$ Across All Proof Regimes ($3 \le N \le 100$)};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 5.72);
+
+  \fill[softTeal!70] (1.750, 1.05) rectangle (4.205, 5.30);
+  \fill[orange!10]   (4.205, 1.05) rectangle (5.461, 5.30);
+  \fill[softGreen!65](5.461, 1.05) rectangle (15.950, 5.30);
+
+  \foreach \y/\lbl in {1.761/10^{-2}, 2.779/10^{-1}, 3.797/1, 4.814/10} {
+    \draw[black!15, line width=0.40pt] (1.750, \y) -- (15.950, \y);
+    \draw[black!80, line width=0.60pt] (1.750, \y) -- (1.630, \y) node[left, font=\scriptsize] {$\lbl$};
+  }
+  \draw[black!80, line width=0.50pt] (1.750, 1.229) -- (1.685, 1.229) node[left, font=\tiny] {$3{\times}10^{-3}$};
+
+  \draw[black!45, dashed, line width=0.65pt] (4.205, 1.05) -- (4.205, 5.30);
+  \draw[black!45, dashed, line width=0.65pt] (5.461, 1.05) -- (5.461, 5.30);
+
+  \node[font=\tiny\bfseries, text=teal!55!black, align=center] at (2.98, 5.02)
+    {$N=3,4,5$\\[-1pt]Ext.\ / Gauss.};
+  \node[font=\tiny\bfseries, text=orange!65!black, align=center] at (4.83, 5.02)
+    {$N=6,7$\\[-1pt]Certs.};
+  \node[font=\scriptsize\bfseries, text=provedNow!85!black] at (10.10, 5.06)
+    {$N \ge 8$: Explicit Spectral Projection (\S\ref{sec:k2-largeN}) \& Thm.~\ref{thm:cumulant}};
+
+  \draw[provedNow, line width=1.65pt]
+    plot[smooth] coordinates {
+      (5.722,2.794) (5.967,3.118) (6.199,3.301) (6.626,3.527) (7.012,3.674)
+      (7.364,3.783) (7.988,3.942) (8.529,4.058) (9.432,4.224) (10.336,4.369)
+      (11.336,4.515) (12.239,4.638) (13.143,4.755) (14.079,4.871) (15.046,4.988) (15.950,5.095)
+    };
+  \draw[blue!65!black, dashed, line width=1.25pt]
+    plot[smooth] coordinates {
+      (8.774,3.184) (8.892,3.363) (9.006,3.490) (9.225,3.670) (9.432,3.797)
+      (9.818,3.976) (10.336,4.155) (11.074,4.350) (12.239,4.589) (13.548,4.806)
+      (14.506,4.947) (15.292,5.055) (15.950,5.142)
+    };
+
+  \foreach \x/\y/\col in {1.750/3.797/teal!70!black,2.915/3.022/teal!70!black,3.819/3.455/teal!70!black,4.557/1.231/orange!80!black,5.181/2.929/orange!80!black,5.722/2.794/provedNow} {
+    \filldraw[fill=\col, draw=black, line width=0.65pt] (\x, \y) circle (2.8pt);
+  }
+
+  \node[anchor=west, font=\scriptsize, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] at (1.92, 3.96) {$c_3 = 1$};
+  \node[anchor=north, font=\scriptsize, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] at (2.92, 2.84) {$c_4 > \frac{1}{6}$};
+  \node[anchor=south, font=\scriptsize, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] at (3.62, 3.63) {$c_5 = \frac{6}{13}$};
+  \node[anchor=west, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.4pt] at (4.76, 1.32) {$c_6 \approx 3.01\times 10^{-3}$ (App.~\ref{app:rational})};
+  \node[anchor=south, font=\scriptsize, fill=white, fill opacity=1.0, text opacity=1, inner sep=1.3pt, rounded corners=1.2pt] at (4.84, 3.16) {$c_7 \approx 0.140$};
+  \node[anchor=west, font=\scriptsize, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] at (5.90, 2.66) {$c_8 \approx 0.104$};
+
+  \node[anchor=south east, font=\scriptsize\bfseries, text=provedNow!85!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt, rounded corners=1.5pt]
+    at (11.15, 4.30) {$c_N = \frac{17N^2 - 135N + 51}{84N - 102}$ (slope $\frac{17}{84}$)};
+  \node[anchor=east, font=\scriptsize\bfseries, text=blue!65!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt, rounded corners=1.5pt]
+    at (15.72, 2.82) {Thm.~\ref{thm:cumulant}: $(N-16)/4$ (slope $\frac{1}{4}$, overtakes at $N\ge 56$)};
+  \draw[-{Stealth[length=4pt]}, blue!65!black, line width=0.65pt] (11.95, 3.04) -- (11.20, 4.28);
+
+  \draw[black!85, line width=0.75pt] (1.750, 1.05) rectangle (15.950, 5.30);
+  \foreach \x/\lbl in {1.750/3,2.915/4,3.819/5,4.557/6,5.181/7,5.722/8,6.626/10,8.529/16,10.336/25,13.143/50,15.950/100} {
+    \draw[black!80, line width=0.60pt] (\x, 1.05) -- (\x, 0.93) node[below, font=\scriptsize] {$\lbl$};
+  }
+  \node[anchor=south, font=\scriptsize\bfseries] at (8.85, 0.14) {Particle number $N$ (log scale)};
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.27, 3.18) {Stability constant $c_N$ (log scale)};
+\end{scope}
+
+\begin{scope}[yshift=0.00cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 6.20)
+    {(b) Closing $N = 6$: Ceiling $\|H\|_{\op} \le 3 + \sqrt{9 - 8 x_{\max}^2}$ \eqref{eq:K13} and Three Rational Branches};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 5.90);
+
+  \begin{scope}
+    \clip (1.45, 1.05) rectangle (10.05, 5.25);
+    \fill[softGreen]    (1.45, 1.05) rectangle (10.05, 3.962);
+    \fill[provedNow!28] (1.45, 3.962) rectangle (10.05, 4.186);
+    \fill[teal!24]      (1.45, 4.186) rectangle (10.05, 4.970);
+    \fill[softRed]
+      (1.450,4.970) -- (1.665,4.968) -- (1.880,4.964) -- (2.095,4.956) -- (2.310,4.945)
+      -- (2.525,4.931) -- (2.740,4.914) -- (2.955,4.893) -- (3.170,4.870) -- (3.385,4.843)
+      -- (3.600,4.812) -- (3.815,4.779) -- (4.030,4.741) -- (4.245,4.701) -- (4.460,4.656)
+      -- (4.675,4.608) -- (4.890,4.557) -- (5.105,4.501) -- (5.320,4.441) -- (5.535,4.377)
+      -- (5.750,4.309) -- (5.965,4.236) -- (6.180,4.158) -- (6.395,4.076) -- (6.610,3.988)
+      -- (6.825,3.895) -- (7.040,3.795) -- (7.255,3.690) -- (7.470,3.577) -- (7.685,3.458)
+      -- (7.900,3.330) -- (8.115,3.193) -- (8.330,3.047) -- (8.545,2.890) -- (8.760,2.720)
+      -- (8.975,2.535) -- (9.190,2.333) -- (9.405,2.110) -- (9.620,1.860) -- (9.835,1.575)
+      -- (10.050,1.237) -- (10.050,5.250) -- (1.450,5.250) -- cycle;
+    \fill[pattern=north east lines, pattern color=ruledNow!55]
+      (1.450,4.970) -- (2.310,4.945) -- (3.385,4.843) -- (4.460,4.656) -- (5.535,4.377)
+      -- (6.610,3.988) -- (7.685,3.458) -- (8.760,2.720) -- (9.620,1.860) -- (10.050,1.237)
+      -- (10.050,5.250) -- (1.450,5.250) -- cycle;
+
+    \draw[black!85, line width=0.85pt] (1.450, 3.962) -- (6.671, 3.962);
+    \draw[black!85, line width=0.85pt] (1.450, 4.186) -- (6.105, 4.186);
+    \draw[black!50, dotted, line width=0.65pt] (6.671, 3.962) -- (10.050, 3.962);
+    \draw[black!50, dotted, line width=0.65pt] (6.105, 4.186) -- (10.050, 4.186);
+
+    \draw[provedNow!75!black, dashed, line width=0.85pt] (6.696, 1.05) -- (6.696, 3.962);
+    \draw[teal!70!black, dashed, line width=0.85pt] (6.180, 1.05) -- (6.180, 4.186);
+
+    \draw[ruledNow, line width=1.65pt]
+      plot[smooth] coordinates {
+        (1.450,4.970) (1.880,4.964) (2.310,4.945) (2.740,4.914) (3.170,4.870)
+        (3.600,4.812) (4.030,4.741) (4.460,4.656) (4.890,4.557) (5.320,4.441)
+        (5.750,4.309) (6.180,4.158) (6.610,3.988) (7.040,3.795) (7.470,3.577)
+        (7.900,3.330) (8.330,3.047) (8.760,2.720) (9.190,2.333) (9.620,1.860) (10.050,1.237)
+      };
+  \end{scope}
+
+  \filldraw[fill=provedNow, draw=black, line width=0.65pt] (6.671, 3.962) circle (2.4pt);
+  \filldraw[fill=teal!80!black, draw=black, line width=0.65pt] (6.105, 4.186) circle (2.4pt);
+
+  \node[font=\scriptsize\bfseries, text=ruledNow!90!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=2pt, rounded corners=2pt]
+    at (8.18, 4.74) {Ruled out by \eqref{eq:K13}};
+  \node[font=\scriptsize, text=ruledNow!90!black, fill=white, fill opacity=0.95, text opacity=1, inner sep=1.8pt, rounded corners=1.5pt]
+    at (8.74, 3.68) {$3+\sqrt{9-8x_{\max}^2}$};
+  \draw[-{Stealth[length=3.5pt]}, ruledNow, line width=0.65pt] (7.64, 3.66) -- (7.38, 3.63);
+
+  \node[anchor=west, font=\scriptsize\bfseries, text=teal!60!black] at (1.58, 4.54) {Branch 3: $(5.58, 6]$};
+  \node[anchor=west, font=\scriptsize\bfseries, text=provedNow!85!black, fill=softGreen, inner sep=1pt] at (1.58, 3.55) {Branch 2: $(5.46, 5.58]$};
+  \draw[-{Stealth[length=3.5pt]}, provedNow!85!black, line width=0.65pt] (4.35, 3.62) -- (4.65, 4.06);
+  \node[anchor=west, font=\scriptsize\bfseries, text=provedNow!80!black] at (1.58, 2.55) {Branch 1: $\|H\|_{\op} \le 5.46$};
+  \node[anchor=west, font=\scriptsize, text=black!80] at (1.58, 2.15) {General ceiling $\avgf \le 2 - 6r/z$};
+
+  \node[anchor=east, font=\tiny\bfseries, text=teal!70!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.2pt] at (6.08, 1.72) {$x_{\max} < 0.55$};
+  \node[anchor=west, font=\tiny\bfseries, text=provedNow!80!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.2pt] at (6.79, 1.32) {$x_{\max} < 0.61$};
+
+  \draw[black!85, line width=0.75pt] (1.45, 1.05) rectangle (10.05, 5.25);
+  \foreach \val/\x in {0/1.450, 0.2/3.170, 0.4/4.890, 0.6/6.610, 0.8/8.330, 1.0/10.050} {
+    \draw[black!80, line width=0.60pt] (\x, 1.05) -- (\x, 0.93) node[below, font=\scriptsize] {$\val$};
+  }
+  \foreach \y in {1.237, 2.170, 3.103, 3.962, 4.186, 4.970} {
+    \draw[black!80, line width=0.60pt] (1.45, \y) -- (1.33, \y);
+  }
+  \node[left, font=\scriptsize] at (1.31, 1.237) {$4.0$};
+  \node[left, font=\scriptsize] at (1.31, 2.170) {$4.5$};
+  \node[left, font=\scriptsize] at (1.31, 3.103) {$5.0$};
+  \node[left, font=\tiny\bfseries] at (1.31, 3.91) {$5.46$};
+  \node[left, font=\tiny\bfseries] at (1.31, 4.24) {$5.58$};
+  \node[left, font=\scriptsize] at (1.31, 4.970) {$6.0$};
+  \node[anchor=south, font=\scriptsize\bfseries] at (5.75, 0.14) {Maximum one-body occupation $x_{\max} = \max_i x_i$};
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.34, 3.15) {Pair norm $\|H\|_{\op}$};
+
+  \draw[black!45, rounded corners=3pt, fill=black!2, line width=0.65pt] (10.40, 1.05) rectangle (16.25, 5.60);
+  \node[anchor=north, font=\scriptsize\bfseries, text=black!90] at (13.325, 5.48) {Exact Rational Closure ($m_6 = 10$)};
+  \draw[black!30, thin] (10.58, 5.08) -- (16.07, 5.08);
+
+  \draw[fill=teal!22, draw=teal!65!black, rounded corners=2pt, line width=0.55pt] (10.58, 3.84) rectangle (16.07, 4.96);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=teal!60!black] at (10.68, 4.94)
+    {Branch 3: $\|H\|_{\op} > 5.58$};
+  \node[anchor=north west, font=\scriptsize, align=left] at (10.68, 4.62)
+    {\eqref{eq:K13} $\Rightarrow x_{\max} < 0.55 \Rightarrow \avgf \le 0.8525$\\[-1pt]
+     $\phi(r_0) \le \mathbf{9.933 < 10}$ (slack $> 0$)};
+
+  \draw[fill=provedNow!20, draw=provedNow!80!black, rounded corners=2pt, line width=0.55pt] (10.58, 2.58) rectangle (16.07, 3.70);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=provedNow!85!black] at (10.68, 3.68)
+    {Branch 2: $5.46 < \|H\|_{\op} \le 5.58$};
+  \node[anchor=north west, font=\scriptsize, align=left] at (10.68, 3.36)
+    {\eqref{eq:K13} $\Rightarrow x_{\max} < 0.61 \Rightarrow \avgf \le 0.9821$\\[-1pt]
+     $\phi(r_0) \le \mathbf{9.941 < 10}$ (slack $> 0$)};
+
+  \draw[fill=softGreen, draw=provedNow!70!black, rounded corners=2pt, line width=0.55pt] (10.58, 1.32) rectangle (16.07, 2.44);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=provedNow!80!black] at (10.68, 2.42)
+    {Branch 1: $\|H\|_{\op} \le 5.46$};
+  \node[anchor=north west, font=\scriptsize, align=left] at (10.68, 2.10)
+    {Uses $\kappa = 11/4$, $\avgf \le 2 - 6r/z$\\[-1pt]
+     $\phi(r_0) \le \mathbf{9.988 < 10}$ (slack $> 0$)};
+
+  \node[anchor=south, font=\scriptsize\itshape, text=black!65] at (13.325, 0.22) {Verified in \texttt{close\_two.py} (App.~\ref{app:rational})};
+\end{scope}
+\end{tikzpicture}
+\caption{Explicit two-particle stability and closure of $N = 6$ in Section~\ref{sec:k2-proof}. Panel~(a): proved dimension-free linear stability constant $c_N$ in $D_2(\psi) \ge c_N \Delta(\psi)$ across all three proof regimes ($N = 3,4,5$ exterior/Gaussian; $N = 6,7$ rational certificates; $N \ge 8$ explicit spectral projection), compared with the asymptotic Theorem~\ref{thm:cumulant} bound $(N-16)/4$ (which overtakes $c_N$ at $N \ge 56$). Panel~(b): the $N = 6$ spectral ceiling $\|H\|_{\op} \le 3 + \sqrt{9 - 8 x_{\max}^2}$ \eqref{eq:K13} rules out the hatched region and splits $\|H\|_{\op} \in [0, 6]$ into three rational branches forcing $\phi(r_0) < 10 = m_6$ throughout.}
+\label{fig:k2-stability}
+\end{figure}
+
+\subsection{Conventions and the two matrix norms}\label{sec:k2-norms}
+
+For now let $\psi \in \bigwedge^N \HH$ be a unit pure state in finite orbital dimension $d \ge N$. Increasing basis wedges are orthonormal. The signed coefficient matrix across a $k$-cut has entries $\sgn(I, J)\psi_{I \cup J}$ for disjoint increasing index sets $I, J$ and zero otherwise, where $\sgn(I, J)$ is the sign ordering the concatenation $(I, J)$. Its product with its adjoint equals $\Gamma_k$, and the product in reverse order is the transpose of $\Gamma_{N-k}$, so $P_k = P_{N-k}$. The one-body occupations $x_i$ lie in $[0, 1]$ since number operators are projections, so $\Delta = \sum_i x_i(1 - x_i) \ge 0$ vanishes precisely on Slater determinants.
+
+Using inner products linear in the second slot and canonical anticommutation relations $\{a_i, a_j^\dagger\} = \delta_{ij}$, $\{a_i, a_j\} = 0$, set in any orthonormal orbital basis
+\[
+A_{ij} \;=\; \langle a_i \psi, a_j \psi \rangle, \qquad
+H_{kl,mn} \;=\; \langle a_l a_k \psi, a_n a_m \psi \rangle.
+\]
+These are transposes of the physical density matrices on increasing indices. On ordered pairs, $H$ acts as twice the increasing-index Gram matrix on the antisymmetric subspace and vanishes on its orthogonal complement, so $\Tr H = N(N - 1)$ and $\Tr H^2 = 4 P_2$. Define
+\[
+L \;=\; \Tr C^2, \qquad
+g \;=\; A(I - A), \qquad
+Z_C \;=\; \Tr_2(C^2), \qquad
+R_C \;=\; \Tr(Z_C^2), \qquad
+(K_C)_{ij,kl} \;=\; C_{il,jk}.
+\]
+The two partial traces of $C^2$ coincide. Let $h > 0$ bound $\|H\|_{\op}$; we may always take $h = N$, since for any coefficients $b_{kl}$,
+\[
+\Bigl\|\sum_{k,l} b_{kl}\, a_l a_k \psi\Bigr\|
+\;\le\; \sum_k \Bigl(\sum_l |b_{kl}|^2\Bigr)^{1/2} \|a_k \psi\|
+\;\le\; \sqrt{N}\,\|b\|_2
+\]
+by the annihilator norm bound and Cauchy--Schwarz. Since $(I - \Swap)(A \otimes A) \succeq 0$, we also have $C \preceq H$.
+
+Work in a natural basis $A = \diag(x_i)$ unless stated otherwise. For any one-body matrix $Y$, set $\dGamma(Y) := \sum_{l,m} Y_{lm} a_l^\dagger a_m$ and $\Var \dGamma(Y) := \|(\dGamma(Y) - \langle \dGamma(Y) \rangle)\psi\|^2$, where expectations are taken in $\psi$. Normal ordering $\dGamma(Y)^\dagger \dGamma(Y)$ yields
+\begin{equation}\label{eq:K1}
+\Var \dGamma(Y) \;=\; \sum_{l,m} |Y_{lm}|^2\, x_m(1 - x_l) + \langle Y^T, K_C Y^T \rangle_{\HS}.
+\end{equation}
+Indeed, after subtracting the independent one-body product, the four-field coefficient is $-C_{m'l, m l'} = (K_C)_{m'l', ml}$. For Hermitian $Y$, diagonalizing $Y$ makes $\dGamma(Y)$ a sum of $N$ occupied eigenvalues; any two such sums differ by at most $\sqrt{2N}\,\|Y\|_{\HS}$ by Cauchy--Schwarz on the symmetric difference, and variance is at most one quarter of the squared range, giving $\Var \dGamma(Y) \le \frac{N}{2}\|Y\|_{\HS}^2$.
+
+The two skew symmetries and Hermiticity of $C$ make $K_C$ self-adjoint and Hermiticity-preserving. Diagonalizing $K_C$ on the real space of Hermitian matrices and complexifying yields orthonormal Hermitian eigenmatrices $X_j$ with real eigenvalues $\mu_j$. Applying \eqref{eq:K1} with $Y = X_j^T$ bounds every positive eigenvalue by $\kappa = N/2$.
+
+\subsection{Centering the cubic annihilators}\label{sec:k2-cubic}
+
+For coefficients $b_{klj} = -b_{lkj}$, set
+\[
+\mathcal{D} \;=\; \sum_{k,l,j} b_{klj}\, a_j^\dagger a_l a_k, \qquad
+\mathcal{D}' \;=\; \mathcal{D} - \sum_i d_i a_i, \qquad
+d_i \;=\; \langle \{\mathcal{D}, a_i^\dagger\} \rangle \;=\; 2 \sum_l b_{ill} x_l.
+\]
+Then $\langle \{\mathcal{D}', a_i^\dagger\} \rangle = 0$ and
+\begin{equation}\label{eq:K2}
+\langle a_n^\dagger \mathcal{D}' \rangle \;=\; -\sum_{k,l,j} b_{klj}\, C_{jn, kl}.
+\end{equation}
+The sign comes from exchanging the two creators, and the subtracted linear term contributes $-x_n d_n$, matching the Hartree--Fock subtraction in $C$. For any complex vector $u = (u_n)$,
+\begin{equation}\label{eq:K3}
+\Bigl|\sum_n u_n \langle a_n^\dagger \mathcal{D}' \rangle\Bigr|^2
+\;\le\; (u^\dagger g u)\,\langle \{(\mathcal{D}')^\dagger, \mathcal{D}'\} \rangle.
+\end{equation}
+Indeed, rewrite each term as $(1 - x_n)\langle a_n \psi, \mathcal{D}'\psi \rangle - x_n \langle (\mathcal{D}')^\dagger \psi, a_n^\dagger \psi \rangle$ and apply Cauchy--Schwarz after summing; the annihilation and creation vectors are orthogonal with squared norms $x_n$ and $1 - x_n$, whose weighted sum equals $u^\dagger g u$.
+
+Setting $Y^{(k)}_{lj} := \overline{b_{klj}}$, the centered anticommutator identity reads
+\begin{equation}\label{eq:K4}
+\langle \{(\mathcal{D}')^\dagger, \mathcal{D}'\} \rangle
+\;=\; \sum_j \Bigl\|\sum_{k,l} b_{klj}\, a_l a_k \psi\Bigr\|^2
++ \sum_k \Bigl(4 \Var \dGamma(Y^{(k)}) - 2 \sum_{l,j} |Y^{(k)}_{lj}|^2 x_j\Bigr).
+\end{equation}
+To verify \eqref{eq:K4} (the centered form of \cite[Proposition~3]{Chr24}), put $F_j := \sum_{k,l} b_{klj} a_l a_k$, so $\{\mathcal{D}^\dagger, \mathcal{D}\} = \sum_j F_j^\dagger F_j + \sum_{j,j'} a_j^\dagger [F_j, F_{j'}^\dagger] a_{j'}$. Moving the two creators past the annihilators and using skew symmetry gives
+\[
+[F_j, F_{j'}^\dagger]
+\;=\; 2 \sum_{k,l} b_{klj}\overline{b_{klj'}} - 4 \sum_{k,l,l'} b_{klj}\overline{b_{kl'j'}} a_{l'}^\dagger a_l.
+\]
+Reinserting this identity, using $a_l a_{l'}^\dagger = \delta_{ll'} - a_{l'}^\dagger a_l$, and subtracting $\sum_i |d_i|^2 = 4 \sum_k |\langle \dGamma(Y^{(k)}) \rangle|^2$ yields \eqref{eq:K4}.
+
+For any matrix $Y$, the parenthetical expression in \eqref{eq:K4} equals
+\[
+2\bigl[\Var \dGamma(Y) + \Var \dGamma(Y^\dagger)\bigr] - 2\sum_{l,j} |Y_{lj}|^2 x_l,
+\]
+since the variance difference is the mean commutator $\sum_{l,j} |Y_{lj}|^2(x_j - x_l)$. Splitting $Y$ into Hermitian real and imaginary parts cancels cross terms in the sum of variances, so Section~\ref{sec:k2-norms} bounds the parentheses by $2N\|Y\|_{\HS}^2$. Hence \eqref{eq:K4} is at most $z \|b\|_2^2$ with $z := h + 2N$. Taking the supremum over unit $b$ in \eqref{eq:K2}--\eqref{eq:K3} gives
+\begin{equation}\label{eq:K5}
+0 \;\preceq\; Z_C \;\preceq\; z g,
+\end{equation}
+because contracting $C$ against an orbital vector produces a skew array in $(k, l)$ whose squared norm is the corresponding quadratic form of $Z_C$.
+
+\subsection{Exact cost and row bounds}\label{sec:k2-cost}
+
+For each $n$, choose $b_{klj} = C_{kl,jn}$, let $\mathcal{D}'_n$ be the centered cubic operator, and put $Q := \sum_n \langle \{(\mathcal{D}'_n)^\dagger, \mathcal{D}'_n\} \rangle$. Then \eqref{eq:K2} says $\langle a_m^\dagger \mathcal{D}'_n \rangle = -(Z_C)_{mn}$. Applying \eqref{eq:K3} to each column with $g \preceq I/4$ gives $4 R_C \le Q$, while taking the trace and applying Cauchy--Schwarz with weights $g_{nn}$ gives
+\begin{equation}\label{eq:K6}
+L^2 \;\le\; \Delta Q, \qquad 4 R_C \;\le\; Q.
+\end{equation}
+
+Assume $L > 0$, and let $\avgf$ be the average, weighted by $|C_{kl,mn}|^2/L$, of
+\[
+f(w_1, w_2, w_3, w_4) \;=\; w_1 w_2 + w_3 w_4 + \frac{w_1 + w_2 + w_3 + w_4}{2} - (w_1 + w_2)(w_3 + w_4)
+\]
+at $(w_1, w_2, w_3, w_4) = (x_k, x_l, x_m, x_n)$. Then
+\begin{equation}\label{eq:K7}
+Q \;=\; \avgf L + \Tr C^3 + 4 \Tr K_C^3.
+\end{equation}
+Indeed, the first sum in \eqref{eq:K4} equals $\Tr(H C^2) = \Tr C^3 + 2\sum x_k x_l |C_{kl,mn}|^2$. By \eqref{eq:K1}, the remaining diagonal terms carry coefficient $2 x_m - 4 x_l x_m$; averaging over within-pair swaps and pair exchange produces $f$. For the off-diagonal contraction, expanding $\Tr K_C^3 = \sum C_{ad,bc} C_{cf,de} C_{eb,fa}$ and relabeling $(a,b,c,d,e,f) = (k,n,m',l',m,l)$ with second-pair transpositions recovers exactly $-\sum C_{kl',m'n} C_{m'l,ml'} C_{mn,kl}$ as in \eqref{eq:K1}.
+
+Set $r := R_C/L$ and $q := Q/L$. Letting $w$ run over the four arguments $w_1, w_2, w_3, w_4$ of $f$,
+\[
+2f \;=\; \sum_{j=1}^4 w_j(1 - w_j) + (w_1 + w_2 - w_3 - w_4)^2 \;\le\; 4 - 3\sum_{j=1}^4 w_j(1 - w_j),
+\]
+where the inequality shifts each argument inside the square by $1/2$ and applies Cauchy--Schwarz. Since $\Tr(g Z_C) \ge R_C/z$ by \eqref{eq:K5}, we obtain
+\begin{equation}\label{eq:K8}
+\avgf \;\le\; 2 - \frac{6r}{z}.
+\end{equation}
+If every occupation satisfies $x_i \le s \in [1/3, 1]$, then also $\avgf \le s + s^2$, because $f$ is separately affine and its corner values on $[0, s]^4$ lie in $\{0, s/2, s + s^2, s - s^2, 3s/2 - s^2, 2s - 2s^2\}$, whose maximum for $s \in [1/3, 1]$ is $s + s^2$.
+
+\subsection{Projecting a square of the positive spectrum and proof of \texorpdfstring{Theorem~\ref{thm:cumulant}}{Theorem 1.2}}\label{sec:k2-proj}
+
+From the definition of $K_C$ and Hermiticity of the eigenmatrices $X_j$,
+\[
+C \;=\; \sum_j \mu_j\, X_j \otimes X_j, \qquad Z_C \;=\; \sum_j \mu_j^2\, X_j^2,
+\]
+since $C_{il,jk} = (K_C)_{ij,kl}$ and, by Hermiticity of the complex eigenmatrices $X_j$, $\overline{(X_j)_{kl}} = (X_j)_{lk}$. Define the positive-spectrum two-body operator
+\[
+\mathcal{B} \;=\; \sum_{\mu_j > 0} \mu_j^2\, X_j \otimes X_j, \qquad
+T_+ \;=\; \sum_{\mu_j > 0} \mu_j^3, \qquad
+\Pi \;=\; \frac{I - \Swap}{2}.
+\]
+Then $\Tr K_C^3 \le T_+ = \Tr(C\mathcal{B})$ and $\Tr \mathcal{B}^2 \le \kappa T_+$. Moreover,
+\begin{equation}\label{eq:K9}
+\|\Pi \mathcal{B} \Pi\|_{\HS}^2 \;\le\; \frac{\kappa T_+ + R_C}{2}, \qquad
+\mathcal{B} \;\preceq\; \frac{Z_C \otimes I + I \otimes Z_C}{2}.
+\end{equation}
+For the first bound, $\mathcal{B}$ commutes with $\Swap$; expanding $\Tr(\Swap \mathcal{B}^2)$ via $\Tr[\Swap(U \otimes V)] = \Tr(UV)$ and bounding $|\Tr(XYXY)| \le \Tr(X^2 Y^2)$ for Hermitian $X, Y$ by Cauchy--Schwarz gives $|\Tr(\Swap \mathcal{B}^2)| \le \Tr(\sum_{\mu_j > 0} \mu_j^2 X_j^2)^2 \le R_C$. The second bound follows from $(X_j \otimes I - I \otimes X_j)^2 \succeq 0$.
+
+Fix $0 < \lambda \le 1$, let $C_+$ be the positive part of $C$, and set $C_1 := \lambda (C_+)^2 / h$, $C_0 := C - C_1$, and $L_0 := \Tr(C_0^2)$. On the positive spectrum of $C$, applying $(1 - \lambda y)^2 \le 1 - \lambda(2 - \lambda)y$ for $0 \le y \le 1$ to each eigenvalue divided by $h$ (while negative eigenvalues are unchanged) gives
+\[
+L_0 \;\le\; L - \frac{\lambda(2 - \lambda)}{h}\Tr\bigl[(C_+)^3\bigr], \qquad
+\Tr(C_1 \mathcal{B}) \;\le\; \frac{\lambda R_C}{h},
+\]
+where the second bound replaces $\mathcal{B}$ by its upper bound in \eqref{eq:K9} and uses $(C_+)^2 \preceq C^2$ and equal partial traces. Since $C_0 = \Pi C_0 \Pi$, for any $0 < u < 1$,
+\[
+T_+ \;\le\; \sqrt{\frac{L_0(\kappa T_+ + R_C)}{2}} + \frac{\lambda R_C}{h}
+\;\le\; \frac{\kappa L_0}{8u} + u\Bigl(T_+ + \frac{R_C}{\kappa}\Bigr) + \frac{\lambda R_C}{h}.
+\]
+Consequently, whenever the absorption inequality $\lambda(2 - \lambda)\kappa \ge 2u(1 - u)h$ holds, the negative multiple of $\Tr[(C_+)^3]$ absorbs $\Tr C^3$ in \eqref{eq:K7}, yielding
+\begin{equation}\label{eq:K10}
+4r \;\le\; q, \qquad
+q \;\le\; \frac{\kappa}{2u(1 - u)} + \avgf + \frac{4}{1 - u}\Bigl(\frac{u}{\kappa} + \frac{\lambda}{h}\Bigr)r, \qquad
+L \;\le\; \Delta q.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cumulant}]
+If $L = 0$, \eqref{eq:KC} is trivial. For $L > 0$ in finite orbital dimension, take $h = N$, $\kappa = N/2$, $\lambda = 1$, and $u = 1/2$ in \eqref{eq:K10} (so $\lambda(2 - \lambda)\kappa = N/2 = 2u(1 - u)h$). Using $\avgf \le 2$ and $R_C \le \|Z_C\|_{\op} L \le (3N/4)L$ from \eqref{eq:K5} (with $z = 3N$ and $g \preceq I/4$) gives $r \le 3N/4$, hence
+\[
+q \;\le\; N + 2 + 8\Bigl(\frac{1}{N} + \frac{1}{N}\Bigr)\frac{3N}{4} \;=\; N + 14.
+\]
+Thus $L \le (N + 14)\Delta$ for every $N \ge 2$ in finite dimension; passage to arbitrary separable $\HH$ follows by normalized finite orbital truncation (Section~\ref{sec:k2-complete}).
+\end{proof}
+
+\subsection{Exact deficit identity and \texorpdfstring{$N \ge 8$}{N >= 8}}\label{sec:k2-largeN}
+
+Set $m_N := 2(N - 1)$, and let $p_{ij}$ be the joint occupation of $i \neq j$ in natural orbitals (sums over $i \neq j$ count ordered pairs). Expanding $L = \|C\|_{\HS}^2$ and using $\sum_{j \neq i} p_{ij} = (N - 1)x_i$ yields
+\begin{equation}\label{eq:K11}
+\begin{aligned}
+L &\;=\; 4 P_2 - 4 \sum_{i \neq j} p_{ij} x_i x_j + 2 \sum_{i \neq j} x_i^2 x_j^2, \\
+4 D_2 &\;=\; m_N \Delta - L + 2 \sum_{i \neq j} \biggl[(p_{ij} - x_i x_j)^2 + p_{ij}\Bigl(\frac{x_i + x_j}{2} - p_{ij}\Bigr)\biggr].
+\end{aligned}
+\end{equation}
+Each summand in the second line is nonnegative (since $p_{ij} \le \min(x_i, x_j) \le (x_i + x_j)/2$). In particular, Theorem~\ref{thm:cumulant} immediately yields the asymptotic stability bound $4 D_2 \ge (N - 16)\Delta$.
+
+For small $N$, we retain part of the nonnegative sum in \eqref{eq:K11}. For $0 \le v \le a \le b \le 1$,
+\[
+(v - ab)^2 + v\Bigl(\frac{a + b}{2} - v\Bigr) \;\ge\; \frac{1}{2} v \bigl[a(1 - a)^2 + b(1 - b)^2\bigr].
+\]
+Indeed, replacing $a^2 b^2$ on the left by the smaller $v a b^2$, twice the resulting difference equals $v[2(b - a)^2 - (a^3 + b^3 - 2 a b^2)]$, which is nonnegative since $a^3 + b^3 - 2 a b^2 = (b - a)(b^2 - ab - a^2) \le (b - a)^2$. Summing over ordered pairs $i \neq j$ gives at least $(N - 1)\Tr(g^2)$ for the sum in \eqref{eq:K11}. Because $R_C \le z^2 \Tr(g^2)$ by \eqref{eq:K5},
+\begin{equation}\label{eq:K12}
+4 D_2 \;\ge\; m_N \Delta - L\Bigl(1 - \frac{m_N r}{z^2}\Bigr).
+\end{equation}
+(If $L = 0$, \eqref{eq:K11} already gives $4 D_2 \ge m_N \Delta$.)
+
+For $N \ge 8$, choose $h = N$, $\kappa = N/2$, $u = 3/10$, and $\lambda = 3/5$ (satisfying $\lambda(2 - \lambda)\kappa = 21N/50 = 2u(1 - u)h$). Substituting \eqref{eq:K8} into \eqref{eq:K10} and using $r \le q/4$ gives
+\[
+\Bigl(1 - \frac{17}{14N}\Bigr) q \;\le\; 2 + \frac{25N}{21}.
+\]
+Combining $L \le \Delta q$ with \eqref{eq:K11} yields
+\[
+D_2 \;\ge\; \frac{17N^2 - 135N + 51}{84N - 102}\,\Delta \qquad (N \ge 8),
+\]
+whose numerator is positive at $N = 8$ ($59 > 0$) and strictly increasing for all $N \ge 8$.
+
+\subsection{Closing the two-body estimate at \texorpdfstring{$N = 6$ and $N = 7$}{N = 6 and N = 7}}\label{sec:k2-67}
+
+We refine two spectral bounds for $N = 6$. First, $\kappa = (2N - 1)/4$ is admissible for any $N \ge 2$. Indeed, diagonalize a Hermitian eigenmatrix of $K_C$ by a one-orbital unitary $U$; conjugating $C$ by $U \otimes U$ induces $X \mapsto U X U^\dagger$ on eigenmatrices of $K_C$. In this orbital basis (where $x_i := A_{ii}$ need not be natural occupations), the diagonal entries of the eigenmatrix equation make the eigenvalue an eigenvalue of the zero-diagonal matrix with off-diagonal entries
+\[
+C_{ij,ij} \;=\; p_{ij} - x_i x_j + |A_{ij}|^2 \qquad (i \neq j).
+\]
+Fix $i$, put $x = x_i$, and decompose $\psi = \sqrt{x}\, e_i \wedge \alpha + \sqrt{1 - x}\,\beta$ with unit branches on $e_i^\perp$ when $0 < x < 1$. Writing $a_j, b_j$ for the occupations of orbital $j$ in $\alpha, \beta$ and $c_j := |\langle \alpha, a_j \beta \rangle|^2 \le b_j$, we have $x_j = x a_j + (1 - x) b_j$, $p_{ij} = x a_j$, and $|A_{ij}|^2 = x(1 - x) c_j$, so $C_{ij,ij} = x(1 - x)[a_j - (b_j - c_j)]$. The nonnegative quantities $a_j$ and $b_j - c_j$ sum over $j \neq i$ to $N - 1$ and at most $N$, respectively (and for $x \in \{0, 1\}$ the row vanishes). Hence every absolute row sum is at most $\frac{1}{4}(2N - 1)$, proving $\kappa = (2N - 1)/4$ (in particular $\kappa = 11/4$ at $N = 6$).
+
+Second, when $N = 6$ and $x_{\max} = \max_i x_i$ is the maximum one-body occupation,
+\begin{equation}\label{eq:K13}
+\|H\|_{\op} \;\le\; 3 + \sqrt{9 - 8 x_{\max}^2}.
+\end{equation}
+To prove \eqref{eq:K13}, note that contracting a unit $n$-form by a unit $2$-form has squared norm at most $\lfloor n/2 \rfloor$ (put the $2$-form in skew normal form and apply Cauchy--Schwarz across disjoint orbital pairs). Split a unit $2$-form at a maximally occupied orbital $e$ into parts containing and avoiding $e$, of norms $a, b$ with $a^2 + b^2 = 1$, and split $\psi = \sqrt{x}\, e \wedge \alpha + \sqrt{1 - x}\,\beta$ ($x = x_{\max}$). In the output avoiding $e$, the norm is at most $a\sqrt{x} + b\sqrt{3(1 - x)}$; in the output retaining $e$, the norm is at most $b\sqrt{2x}$ since $\alpha$ has degree $5$. The bounding quadratic form in $(a, b)$ has diagonal $(x, 3 - x)$, off-diagonal $\sqrt{3x(1 - x)}$, trace $3$, and determinant $2 x^2$. Doubling its largest eigenvalue for ordered pairs proves \eqref{eq:K13}.
+
+Applying \eqref{eq:K10} across the four parameter branches in Table~\ref{tab:cert67} (where terminating decimals denote exact fractions; in rows 2 and 3, \eqref{eq:K13} implies $x_{\max} < 0.61$ and $x_{\max} < 0.55$, so Section~\ref{sec:k2-cost} gives the listed ceilings for $\avgf$), inserting the ceiling gives $q \le b + a r$ with $0 < a < 4$ and $r \le r_0 := b/(4 - a)$. On $[0, r_0]$, the factor $1 - m_N r/z^2$ is positive and $\phi(r) := (b + ar)(1 - m_N r/z^2)$ is strictly increasing whenever
+\[
+\lambda(2 - \lambda)\kappa \;\ge\; 2u(1 - u)h, \qquad
+m_N r_0 \;<\; z^2, \qquad
+a z^2 \;>\; m_N(b + 2 a r_0).
+\]
+For example, in Row~1 the absorption inequality divided by $\kappa$ reads $\frac{68}{125}\cdot\frac{182}{125} = \frac{12376}{15625} > \frac{29}{200}\cdot\frac{273}{50} = \frac{7917}{10000}$. All four branches yield exact positive slacks $m_N - \phi(r_0) > 0$ (Table~\ref{tab:cert67}, independently checked in Appendix~\ref{app:rational}), so \eqref{eq:K12} gives $4 D_2 \ge [m_N - \phi(r_0)]\Delta$. Dividing the minimum slack by $4$ yields the exact stability constants $c_6$ and $c_7 = \frac{1}{4}\cdot\frac{99{,}418}{177{,}147} = \frac{49{,}709}{354{,}294}$ in Theorem~\ref{thm:k2} (see Figure~\ref{fig:k2-stability}(b)).
+
+\begin{table}[!htb]
+\centering
+\caption{Exact rational closure of $N = 6$ (three branches via \eqref{eq:K13}) and $N = 7$ in Section~\ref{sec:k2-67}.}
+\label{tab:cert67}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabular}{@{} c c c c c c l c @{}}
+\toprule
+\textbf{Row} & $N$ & Range of $\|H\|_{\op}$ & $h$ & $\kappa$ & $u$ & $\lambda$ / Ceiling for $\avgf$ & Exact slack $m_N - \phi(r_0)$ \\
+\midrule
+1 & 6 & $\le 5.46$ & $273/50$ & $11/4$ & $11/40$ & $68/125$;\; $2 - 6r/z$ & $\frac{583{,}561{,}061}{48{,}432{,}678{,}912}$ \\
+\addlinespace[3pt]
+2 & 6 & $(5.46, 5.58]$ & $279/50$ & $11/4$ & $11/40$ & $141/250$;\; $0.61 + 0.61^2$ & $\frac{1{,}542{,}262{,}269{,}892{,}109}{26{,}088{,}487{,}779{,}920{,}000}$ \\
+\addlinespace[3pt]
+3 & 6 & $> 5.58$ & $6$ & $11/4$ & $11/40$ & $16/25$;\; $0.55 + 0.55^2$ & $\frac{67{,}107{,}833}{990{,}423{,}040}$ \\
+\addlinespace[3pt]
+4 & 7 & all & $7$ & $7/2$ & $3/10$ & $3/5$;\; $2 - 6r/z$ & $\frac{99{,}418}{177{,}147}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Alternating exterior-product identity and \texorpdfstring{$N = 3, 4$}{N = 3, 4}}\label{sec:k2-ext}
+
+At $N = 3$, complementary spectra give $P_2 = P_1$, hence $D_2 = \Delta$ ($c_3 = 1$). At $N = 4$, we establish the following identity for unit exterior forms $v \in \bigwedge^b \HH$ and $w \in \bigwedge^c \HH$ (with $\Gamma_0 = 1$):
+\begin{equation}\label{eq:K14}
+\|v \wedge w\|^2 \;=\; \sum_{j=0}^{\min(b, c)} (-1)^j \Tr\bigl[\Gamma_j(v)\,\Gamma_j(w)\bigr].
+\end{equation}
+Indeed, in normalized antisymmetric tensors the left-hand side is $\binom{b+c}{b}$ times the expectation of the full antisymmetrizer in $v \otimes w$. Grouping permutations by the number $j$ of slots crossing between the two blocks, each permutation factors into internal block permutations (whose signs cancel against antisymmetry) and $j$ disjoint cross swaps (whose expectation equals the overlap of the trace-one $j$-marginals with sign $(-1)^j$). There are $\binom{b}{j}\binom{c}{j} b! c!$ permutations with $j$ crossings, proving \eqref{eq:K14}.
+
+Let $\alpha$ be a unit $3$-form, and set $A' := \Gamma_1(\alpha)$, $B' := \Gamma_2(\alpha)$, and $\Lambda_2(A') := \bigwedge^2 A'$. Denote the natural occupations of $\alpha$ by $y_i$ and their power sums by $p_2, p_3, p_4$. Then $\Tr[(B')^2] = p_2$ by complementarity, and $\Tr[\Lambda_2(A')^2] = (p_2^2 - p_4)/2$. Sampling an occupied triple according to squared determinant amplitudes in natural orbitals, the sum of the three $y_i$ on the triple has mean $p_2$ and second moment $p_3 + 2\Tr(B' \Lambda_2(A'))$, so nonnegativity of its variance yields
+\[
+\bigl\|B' - \tfrac{2}{3}\Lambda_2(A')\bigr\|_{\HS}^2
+\;\le\; p_2 - \frac{4}{9}p_2^2 + \frac{2}{3}p_3 - \frac{2}{9}p_4
+\;\le\; \frac{13 p_2 - 4 p_2^2}{9}
+\;\le\; \frac{169}{144},
+\]
+using $3y - y^2 \le 2$ on $[0, 1]$. For any unit $4$-form $\beta$, each pair occupation in $\Gamma_2(\beta)$ is weighted in $\Tr(\Lambda_2(A')\Gamma_2(\beta))$ by $y_i y_j \le (y_i + y_j)/2$; summing over a partner gives three times the single occupation, so $\frac{2}{3}\Tr(\Lambda_2(A')\Gamma_2(\beta)) \le \Tr(A'\Gamma_1(\beta))$. By \eqref{eq:K14} and Cauchy--Schwarz,
+\[
+\|\alpha \wedge \beta\|^2 \;\le\; 1 + \frac{13}{12}\sqrt{P_2(\beta)}.
+\]
+
+Let $\Lambda_4 := \sup P_2(\psi)$ over all unit $4$-forms in all finite dimensions ($6 \le \Lambda_4 \le 36$). Splitting a unit $4$-form in natural orbitals as $\psi = e_i \wedge \alpha_i + \beta_i$ on $e_i^\perp$ (squared norms $x_i, 1 - x_i$), contracting $\psi \wedge \psi$ at $e_i$ gives $2\alpha_i \wedge \beta_i$ since $\alpha_i \wedge \alpha_i = 0$. Therefore
+\[
+8 \|\psi \wedge \psi\|^2 \;=\; 4 \sum_i \|\alpha_i \wedge \beta_i\|^2
+\;\le\; 4\Bigl(1 + \frac{13\sqrt{\Lambda_4}}{12}\Bigr)\Delta.
+\]
+By \eqref{eq:K14}, $\|\psi \wedge \psi\|^2 = 2 - 2 P_1 + P_2 = 2\Delta - D_2$. Since $0 \le \Delta \le 4$, this yields $\Lambda_4 \le \max(6, 13\sqrt{\Lambda_4}/6)$. If $\Lambda_4 > 6$, then $\Lambda_4 \le 169/36 < 6$, a contradiction. Thus $\Lambda_4 = 6$, and reinserting $\Lambda_4 = 6$ gives
+\begin{equation}\label{eq:K15}
+D_2(\psi) \;\ge\; \Bigl(\frac{3}{2} - \frac{13\sqrt{6}}{24}\Bigr)\Delta \;\ge\; \frac{1}{6}\Delta.
+\end{equation}
+
+\subsection{Complex-Gaussian orbital contraction and the middle cuts for \texorpdfstring{$N = 5, 6, 7$}{N = 5, 6, 7}}\label{sec:k2-gauss}
+
+Extend each $P_j$ homogeneously of degree $4$ to unnormalized vectors (with $P_0(\alpha) = \|\alpha\|^4$). Let $\alpha = \sum_i z_i a_i \psi$, where $z_i$ are independent standard circular complex Gaussians ($\EE[|z_i|^2] = 1$, $\EE[z_i^2] = 0$). Then for every $0 \le k \le N - 1$,
+\begin{equation}\label{eq:K16}
+\EE\bigl[P_k(\alpha)\bigr] \;=\; (N - k)^2 P_k(\psi) + (k + 1)^2 P_{k+1}(\psi).
+\end{equation}
+Indeed, let $M_i$ be the signed coefficient matrix of $a_i \psi$ across the $k$-cut. In the fourth moment of $\sum_i z_i M_i$, the two Wick pairings of each $z$ with a conjugate yield $\Tr[(\sum_i M_i M_i^\dagger)^2] + \Tr[(\sum_i M_i^\dagger M_i)^2]$. The first sum equals $(N - k)\Gamma_k(\psi)$ by the number operator on unobserved slots, and the second equals $(k + 1)\Gamma_{N - 1 - k}(\psi)^T$; complementarity gives \eqref{eq:K16} (in particular, $\EE[\|\alpha\|^4] = N^2 + P_1(\psi)$).
+
+At $N = 5$, applying \eqref{eq:K15} (with $a = 1/6$) to $\alpha$ and using $P_2 = P_3$ in the parent gives
+\[
+18 P_2 \;\le\; (6 - 4a)(25 + P_1) + a(16 P_1 + 4 P_2),
+\qquad\text{whence}\qquad
+D_2 \;=\; D_3 \;\ge\; \frac{6}{13}\Delta.
+\]
+At $N = 6$, applying $D_2(\alpha) \ge \frac{6}{13}\Delta(\alpha)$ to \eqref{eq:K16} at $k = 2$ yields
+\[
+16 P_2 + 9 P_3 \;\le\; \Bigl(10 - \frac{30}{13}\Bigr)(36 + P_1) + \frac{6}{13}(25 P_1 + 4 P_2),
+\]
+so $184 D_2 + 117 D_3 \ge 250 \Delta$. By \eqref{eq:K14}, $W_6 := \|\psi \wedge \psi\|^2 = 2\Delta - 2 D_2 + D_3 \ge 0$, whence
+\[
+209 D_3 \;\ge\; 66\Delta + 92 W_6 \;\ge\; 66\Delta.
+\]
+At $N = 7$, applying $P_3(\alpha) \le 20 \|\alpha\|^4$ (just proved at $N = 6$) to \eqref{eq:K16} at $k = 3$ gives $32 P_3 \le 20(49 + P_1)$, hence $D_3 = D_4 \ge \frac{5}{8}\Delta$. These middle-cut arguments are independent of Section~\ref{sec:k2-67}.
+
+\subsection{Particle--hole identity, infinite dimension, mixtures, and entropy}\label{sec:k2-complete}
+
+In finite orbital dimension $d \ge N$, the antiunitary Hodge star $\star \colon \bigwedge^N \CC^d \to \bigwedge^{d-N}\CC^d$ maps each occupation $x_i$ to $1 - x_i$ and conjugates creation operators to annihilators (up to basis phase). In natural orbitals ($\langle a_r^\dagger a_s \rangle_\psi = x_r \delta_{rs}$), the pair marginal of $\star\psi$ has matrix elements $\Gamma_2(\star\psi)_{ij,kl} = \langle a_j a_i (\star\psi), a_l a_k (\star\psi) \rangle = \overline{\langle \psi, a_j a_i a_k^\dagger a_l^\dagger \psi \rangle}$ (up to global basis phases, which cancel in $|\Gamma_2(\star\psi)_{ij,kl}|$ and on the diagonal). Normal-ordering $a_j a_i a_k^\dagger a_l^\dagger$ via the CAR yields
+\[
+a_j a_i a_k^\dagger a_l^\dagger \;=\; (\delta_{ik}\delta_{jl} - \delta_{il}\delta_{jk}) - \delta_{ik} a_l^\dagger a_j - \delta_{jl} a_k^\dagger a_i + \delta_{il} a_k^\dagger a_j + \delta_{jk} a_l^\dagger a_i + a_k^\dagger a_l^\dagger a_j a_i.
+\]
+Taking expectations in $\psi$ gives diagonal occupations $1 - x_i - x_j + p_{ij}$ when $\{i,j\} = \{k,l\}$, whereas whenever $\{i,j\} \neq \{k,l\}$ every Kronecker-delta and one-body contraction vanishes by diagonality of $\Gamma_1(\psi)$, leaving $|\Gamma_2(\star\psi)_{ij,kl}| = |\langle a_k^\dagger a_l^\dagger a_j a_i \rangle_\psi| = |\Gamma_2(\psi)_{ij,kl}|$. Summing over $i < j$ gives $\Delta(\star\psi) = \Delta(\psi)$ and
+\begin{align*}
+P_2(\star\psi) - P_2(\psi)
+&\;=\; \sum_{i < j} (1 - x_i - x_j)(1 - x_i - x_j + 2 p_{ij}) \\
+&\;=\; \binom{d - N}{2} - \binom{N}{2} - (d - 2N)\Delta(\psi),
+\end{align*}
+which is equivalent to \eqref{eq:particle-hole} (with the pair operator understood as zero when $d - N < 2$).
+
+Every pure-state stability bound proved in Sections~\ref{sec:k2-largeN}--\ref{sec:k2-gauss} has a strictly positive, dimension-independent coefficient of $\Delta$ (at $k = 1$ the coefficient is $1$; complementary cuts follow from $P_{N-k} = P_k$). For arbitrary separable $\HH$, normalized finite-dimensional orbital truncations converge to $\psi$ in norm, so their reduced density matrices converge in trace norm, preserving all purities, the cumulant estimate \eqref{eq:KC}, and all dimension-free stability bounds. If $\Delta(\psi) = 0$, every natural occupation lies in $\{0, 1\}$, so $\psi$ is a single Slater determinant.
+
+For a mixed state $\rho = \sum_\alpha w_\alpha |\psi_\alpha\rangle\langle\psi_\alpha|$ ($w_\alpha > 0$, $\sum_\alpha w_\alpha = 1$), convexity of the squared Hilbert--Schmidt norm yields $\Tr(\rho_k(\rho)^2) \le \binom{N}{k}^{-1}$. Equality forces every component $\psi_\alpha$ to achieve equality (hence to be a pure Slater determinant) and all $\rho_k(\psi_\alpha)$ to coincide; since any nonempty reduced density matrix of a Slater determinant determines its $N$-dimensional occupied subspace by further partial trace to $k = 1$, all $\psi_\alpha$ lie on one ray. Finally, Jensen's inequality gives $S(\rho_k) \ge -\log\Tr(\rho_k^2) \ge \log\binom{N}{k}$ (including when $S(\rho_k) = +\infty$), with equality characterizing the same pure Slater determinants. This completes the proofs of Theorems~\ref{thm:k2}, \ref{thm:cumulant}, and~\ref{thm:smallN}. \qed
+
+
+\section{Three-Particle Purity for \texorpdfstring{$N \ge 1{,}000$ (Proof of Theorem~\ref{thm:k3})}{N >= 1,000 (Proof of Theorem 1.4)}}\label{sec:k3-proof}
+
+We now prove Theorem~\ref{thm:k3}. The main inputs are the alternating exterior-product identity \eqref{eq:K14}, Theorems~\ref{thm:k2} and~\ref{thm:cumulant}, and an uncentered version of the cubic anticommutator and realignment estimates. We first treat a unit pure state $\psi$ in finite orbital dimension with $\Delta = N - P_1 > 0$ (the Slater case $\Delta = 0$ is immediate). Throughout this section, $H$ denotes the ordered two-body Gram matrix, $h := \|H\|_{\op} \le N$, and $J := \Tr(H^2) = 4 P_2$.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+
+\begin{scope}[yshift=7.10cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 5.88)
+    {(a) Three-Particle Proof ($k=3$, $N \ge 1{,}000$, Thm.~\ref{thm:k3}): Split at $D_2/\Delta = N/4 + 1/10$};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 5.58);
+
+  \fill[softGreen!80] (1.450, 1.08) rectangle (12.384, 5.12);
+  \fill[softTeal!90]  (12.384, 1.08) rectangle (16.050, 5.12);
+
+  \foreach \val/\y in {0.0/1.601, 0.1/2.253, 0.2/2.905, 0.3/3.556, 0.4/4.208, 0.5/4.859} {
+    \draw[black!14, line width=0.40pt] (1.450, \y) -- (16.050, \y);
+    \draw[black!80, line width=0.60pt] (1.450, \y) -- (1.330, \y) node[left, font=\scriptsize] {$\val$};
+  }
+  \draw[black!75, dashed, line width=0.75pt] (1.450, 1.601) -- (16.050, 1.601);
+
+  \draw[black, line width=1.15pt] (12.384, 1.08) -- (12.384, 5.12);
+
+  \fill[provedNow!20]
+    (1.450,1.601) -- (1.450,4.850) -- (2.910,4.228) -- (4.370,3.664) -- (5.830,3.158)
+    -- (7.290,2.711) -- (8.750,2.321) -- (10.210,1.989) -- (11.670,1.714) -- (12.384,1.602) -- cycle;
+
+  \draw[provedNow!85!black, line width=1.80pt]
+    plot[smooth] coordinates {
+      (1.450,4.850) (2.180,4.532) (2.910,4.228) (3.640,3.939) (4.370,3.664)
+      (5.100,3.404) (5.830,3.158) (6.560,2.927) (7.290,2.711) (8.020,2.508)
+      (8.750,2.321) (9.480,2.147) (10.210,1.989) (10.940,1.844) (11.670,1.714) (12.384,1.602)
+    };
+  \draw[black!55, dashed, line width=1.25pt]
+    plot[smooth] coordinates {
+      (12.384,1.602) (12.838,1.537) (13.422,1.462) (14.006,1.396) (14.590,1.340) (15.320,1.283) (16.050,1.240)
+    };
+  \filldraw[fill=starGreen, draw=black, line width=0.75pt] (12.384, 1.602) circle (2.8pt);
+
+  \draw[provedNow!80!black, rounded corners=3pt, fill=white, fill opacity=0.95, text opacity=1, line width=0.65pt]
+    (5.45, 3.24) rectangle (12.16, 4.98);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=provedNow!85!black] at (5.58, 4.92)
+    {Regime I: \eqref{eq:T2} holds ($D_2 \ge (\frac{N}{4} + \frac{1}{10})\Delta$)};
+  \node[anchor=north west, font=\scriptsize, align=left] at (5.58, 4.52)
+    {$\mathfrak{su}(2)$ transfer Cauchy--Schwarz yields\\[-1pt]
+     $D_3/\Delta \ge f(x) = \binom{N-1}{2} - (N-2)x + \frac{4}{9}x(x-1)$,\\[-1pt]
+     strictly positive: $D_3/\Delta \ge \frac{N-2}{30} - \frac{1}{9} > 0$.};
+
+  \draw[teal!70!black, rounded corners=3pt, fill=white, fill opacity=0.96, text opacity=1, line width=0.65pt]
+    (12.50, 1.82) rectangle (15.92, 4.94);
+  \node[anchor=north, font=\scriptsize\bfseries, text=teal!60!black] at (14.21, 4.86) {Regime II (\eqref{eq:T2} fails)};
+  \node[anchor=north west, font=\tiny, text width=3.24cm] at (12.60, 4.46)
+    {\textbf{1.} \eqref{eq:T3}--\eqref{eq:T4} $\Rightarrow P_1 < 16$\\[4pt]
+     \textbf{2.} Uncentered \eqref{eq:T5} $\Rightarrow$\\
+     \quad $P_1 < 7$, $N - h < 5$\\
+     \quad (near-max.\ pair eig.)\\[4pt]
+     \textbf{3.} Schatten-$4$ \eqref{eq:T6} $\Rightarrow$\\
+     \quad $P_3 < 144 N^2 < \binom{N}{3}$\\
+     \quad (all $N \ge 1{,}000$)};
+
+  \node[anchor=west, font=\scriptsize\bfseries, text=provedNow!85!black] at (2.15, 2.75) {$f(N\xi)/N^2 > 0$};
+  \draw[-{Stealth[length=4pt]}, provedNow!85!black, line width=0.65pt] (3.45, 3.00) -- (4.15, 3.66);
+
+  \draw[black!85, line width=0.75pt] (1.45, 1.08) rectangle (16.05, 5.12);
+  \foreach \val/\x in {0/1.450, 0.25/5.100, 0.50/8.750, 0.75/12.400, 1.00/16.050} {
+    \draw[black!80, line width=0.60pt] (\x, 1.08) -- (\x, 0.96) node[below, font=\scriptsize] {$\val$};
+  }
+  \node[anchor=south, font=\scriptsize\bfseries] at (8.75, 0.14)
+    {Normalized transfer moment $\xi = \tau_2/(N\Delta) = 1 - \frac{1}{N} - \frac{D_2}{N\Delta}$ ($N = 1{,}000$ plotted)};
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.34, 3.10) {Lower bound $f(N\xi)/N^2$};
+\end{scope}
+
+\begin{scope}[yshift=0.00cm]
+  \node[anchor=west, font=\bfseries\small] at (0.00, 6.60)
+    {(b) Part II Rigidity (Thm.~\ref{thm:part2}): Contours of $W_4(t,b)$ on Limiting Simplex $t + b \le 1$};
+  \draw[black!35, rounded corners=4pt, fill=white, line width=0.70pt] (0.00, 0.00) rectangle (16.50, 6.30);
+
+  \begin{scope}
+    \clip (1.45, 1.05) rectangle (6.25, 5.85);
+    \fill[softGreen!55] (1.45, 1.05) -- (6.25, 1.05) -- (1.45, 5.85) -- cycle;
+    \fill[softRed] (6.25, 1.05) -- (6.25, 5.85) -- (1.45, 5.85) -- cycle;
+    \fill[pattern=north east lines, pattern color=ruledNow!50] (6.25, 1.05) -- (6.25, 5.85) -- (1.45, 5.85) -- cycle;
+
+    \draw[provedNow!75!black, line width=0.85pt]
+      plot[smooth] coordinates {
+        (3.720,1.050) (3.699,1.298) (3.641,1.540) (3.553,1.770) (3.443,1.988)
+        (3.318,2.195) (3.183,2.394) (3.040,2.591) (2.889,2.790) (2.727,2.995)
+        (2.550,3.209) (2.350,3.433) (2.119,3.654) (1.848,3.843) (1.541,3.945) (1.450,3.951)
+      };
+    \draw[provedNow!80!black, line width=0.95pt]
+      plot[smooth] coordinates {
+        (4.437,1.050) (4.410,1.377) (4.334,1.695) (4.218,1.998) (4.073,2.284)
+        (3.909,2.557) (3.731,2.819) (3.543,3.078) (3.344,3.340) (3.131,3.609)
+        (2.898,3.892) (2.635,4.186) (2.330,4.477) (1.973,4.726) (1.570,4.860) (1.450,4.867)
+      };
+    \draw[provedNow!90!black, line width=1.05pt]
+      plot[smooth] coordinates {
+        (5.002,1.050) (4.998,1.189) (4.986,1.328) (4.966,1.466) (4.938,1.602)
+        (4.904,1.737) (4.863,1.869) (4.816,1.999) (4.764,2.127) (4.707,2.252)
+        (4.646,2.374) (4.582,2.494) (4.515,2.612) (4.446,2.728) (4.374,2.842)
+        (4.300,2.954) (4.224,3.066) (4.209,3.088)
+      };
+    \draw[provedNow!90!black, line width=1.05pt]
+      plot[smooth] coordinates {
+        (1.733,5.554) (1.698,5.562) (1.663,5.570) (1.628,5.576) (1.592,5.581)
+        (1.557,5.585) (1.521,5.587) (1.486,5.589) (1.450,5.590)
+      };
+    \draw[teal!75!black, line width=1.15pt]
+      plot[smooth] coordinates {
+        (5.486,1.050) (5.486,1.113) (5.483,1.177) (5.480,1.240) (5.474,1.303)
+        (5.468,1.366) (5.460,1.429) (5.450,1.492) (5.439,1.554) (5.427,1.616)
+        (5.414,1.678) (5.399,1.739) (5.383,1.800) (5.365,1.861) (5.347,1.921) (5.337,1.951)
+      };
+    \draw[blue!70!black, line width=1.25pt]
+      plot[smooth] coordinates {
+        (5.917,1.050) (5.917,1.085) (5.916,1.120) (5.915,1.155) (5.914,1.190)
+        (5.912,1.225) (5.909,1.260) (5.907,1.295) (5.904,1.330) (5.900,1.365) (5.896,1.400)
+      };
+    \draw[ruledNow, line width=1.35pt] (6.25, 1.05) -- (1.45, 5.85);
+  \end{scope}
+
+  \node[font=\tiny\bfseries, text=provedNow!85!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=0.9pt, rounded corners=1pt] at (2.78, 2.86) {$0.05$};
+  \node[font=\tiny\bfseries, text=provedNow!85!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=0.9pt, rounded corners=1pt] at (3.38, 3.28) {$0.15$};
+  \node[font=\tiny\bfseries, text=provedNow!90!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=0.9pt, rounded corners=1pt] at (4.66, 2.22) {$0.30$};
+  \node[font=\tiny\bfseries, text=teal!75!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=0.9pt, rounded corners=1pt] at (5.16, 1.72) {$0.50$};
+  \node[font=\tiny\bfseries, text=blue!70!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=0.9pt, rounded corners=1pt] at (5.64, 1.34) {$0.75$};
+
+  \node[font=\scriptsize\bfseries, text=ruledNow!90!black, fill=white, fill opacity=0.92, text opacity=1, inner sep=2pt, rounded corners=2pt, align=center]
+    at (4.68, 4.86) {CAR forbidden\\[-1pt]$t + b > 1$};
+  \filldraw[fill=white, draw=black, line width=0.75pt] (1.45, 5.85) circle (2.3pt);
+  \node[anchor=west, font=\tiny\bfseries, fill=white, draw=black!30, fill opacity=0.96, text opacity=1, inner sep=1.4pt, rounded corners=1.5pt]
+    at (1.72, 5.56) {$(0,1)$: $W_4 = \frac{3}{8} < 1$};
+  \draw[-{Stealth[length=3pt]}, black!75, line width=0.55pt] (1.72, 5.62) -- (1.51, 5.80);
+
+  \draw[black!85, line width=0.75pt] (1.45, 1.05) rectangle (6.25, 5.85);
+  \node[star, star points=5, star point ratio=2.25, fill=starGreen, draw=black, line width=0.70pt, inner sep=1.9pt] at (6.25, 1.05) {};
+
+  \foreach \val/\x in {0/1.45, 0.2/2.41, 0.4/3.37, 0.6/4.33, 0.8/5.29, 1.0/6.25} {
+    \draw[black!80, line width=0.60pt] (\x, 1.05) -- (\x, 0.93) node[below=1.5pt, font=\scriptsize] {$\val$};
+  }
+  \foreach \val/\y in {0/1.05, 0.2/2.01, 0.4/2.97, 0.6/3.93, 0.8/4.89, 1.0/5.85} {
+    \draw[black!80, line width=0.60pt] (1.45, \y) -- (1.33, \y) node[left, font=\scriptsize] {$\val$};
+  }
+  \node[anchor=south, font=\scriptsize\bfseries] at (3.85, 0.02) {Normal purity $t = \|\gamma\|_2^2 / N$};
+  \node[rotate=90, font=\scriptsize\bfseries] at (0.34, 3.45) {Anomalous pairing $b = \|\alpha\|_2^2 / N$};
+
+  \draw[black!40, rounded corners=3pt, fill=black!2, line width=0.65pt] (6.75, 0.26) rectangle (16.25, 6.02);
+  \node[anchor=north, font=\scriptsize\bfseries, text=black!90] at (11.50, 5.90)
+    {Four-Step Proof of Thm.~\ref{thm:part2} (Fixed $k \ge 2$, $N \ge N_0(k)$)};
+  \draw[black!30, thin] (6.95, 5.52) -- (16.05, 5.52);
+
+  \draw[fill=white, draw=black!50, rounded corners=2.5pt, line width=0.6pt] (6.92, 4.28) rectangle (16.12, 5.38);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=black!90] at (7.06, 5.36)
+    {1. Finite Adaptive Branching (Lemmas~\ref{lem:field}--\ref{lem:ensemble})};
+  \node[anchor=north west, font=\scriptsize, align=left] at (7.06, 5.05)
+    {Split nonregular states via $\mathcal{K}_\pm = I \pm \eta \Xi - \frac{1}{2}\eta^2\Xi^2$ ($\ell \le \lceil\delta^{-7}\rceil$);\\[-1pt]
+     preserves $2r$-field means ($r \le k$) to $o(1)$ without a limit $C^*$-algebra.};
+
+  \draw[fill=white, draw=black!50, rounded corners=2.5pt, line width=0.6pt] (6.92, 3.04) rectangle (16.12, 4.14);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=black!90] at (7.06, 4.12)
+    {2. Gauge-Breaking Wick Formula (Lemma~\ref{lem:wick})};
+  \node[anchor=north west, font=\scriptsize, align=left] at (7.06, 3.81)
+    {On regular leaves (variances $\le \delta = N^{-1/20}$), every $2r$-field array\\[-1pt]
+     matches its signed $(\gamma, \alpha)$ Wick sum up to $o(N^{r/2})$ in HS norm.};
+
+  \draw[fill=softGreen, draw=provedNow!85!black, rounded corners=2.5pt, line width=0.75pt] (6.92, 1.76) rectangle (16.12, 2.90);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=provedNow!85!black] at (7.06, 2.88)
+    {3. Simplex Rigidity at the Green Star $(1,0)$ (Lemma~\ref{lem:rigidity})};
+  \node[anchor=north west, font=\scriptsize, align=left] at (7.06, 2.57)
+    {$W_k(t,b) = \sum_{2j\le k}{\scriptstyle\binom{k}{2j}\binom{2j}{j}}4^{-j} t^{k-2j}b^{2j} < 1$ except at $(1,0)$;\\[-1pt]
+     near-maximal purity forces $t \to 1$, $b \to 0$, and $\Delta/N \to 0$.};
+
+  \draw[fill=softTeal, draw=teal!75!black, rounded corners=2.5pt, line width=0.75pt] (6.92, 0.40) rectangle (16.12, 1.62);
+  \node[anchor=north west, font=\scriptsize\bfseries, text=teal!65!black] at (7.06, 1.60)
+    {4. Particle--Hole Local Stability (Lemma~\ref{lem:local} \& \S\ref{sec:part2-conclusion})};
+  \node[anchor=north west, font=\scriptsize, align=left] at (7.06, 1.29)
+    {Normal-ordering on leading $N$ orbitals: $D_k \ge c_k{\scriptstyle\binom{N-1}{k-1}}m(\psi)$\\[-1pt]
+     with $\liminf \ge \min(1/2, 2/k)$, closing non-Slater states ($N\ge N_0$).};
+
+  \draw[-{Stealth[length=4.5pt]}, provedNow!85!black, line width=0.95pt]
+    (6.40, 1.18) .. controls (6.58, 1.65) and (6.58, 2.24) .. (6.93, 2.31);
+\end{scope}
+\end{tikzpicture}
+\caption{Proof mechanisms for $k = 3$ ($N \ge 1{,}000$) in Section~\ref{sec:k3-proof} and fixed-$k$ large-$N$ rigidity in Section~\ref{sec:part2}. Panel~(a): setting $x = \tau_2/\Delta = N\xi$, Regime~I \eqref{eq:T2} gives the strictly positive parabolic lower bound $D_3/\Delta \ge f(x)$ via $\mathfrak{su}(2)$ transfer Cauchy--Schwarz, whereas failure of \eqref{eq:T2} forces a near-maximal pair eigenvalue ($P_1 < 7$, $N - h < 5$) closed by the Schatten-$4$ estimate \eqref{eq:T6}. Panel~(b): exact level contours of the Wick purity polynomial $W_4(t, b) = t^4 + 3 t^2 b^2 + \frac{3}{8} b^4$ \eqref{eq:F4} on the limiting CAR simplex $t + b \le 1$ (finite leaves satisfy $t + b \le 1 + o(1)$), peaking uniquely at the Slater vertex $(1, 0)$ (green star), alongside the four-step structure of Theorem~\ref{thm:part2}.}
+\label{fig:k3-part2}
+\end{figure}
+
+\subsection{Transfer between two copies}\label{sec:k3-transfer}
+
+On the ordinary tensor product of two fermionic Fock spaces, define the two-copy transfer operator and normalized transfer moments
+\[
+\mathsf{R} \;=\; \sum_i a_i^\dagger \otimes a_i, \qquad
+\Psi \;=\; \psi \otimes \psi, \qquad
+\tau_s \;=\; \frac{\|\mathsf{R}^s \Psi\|^2}{(s!)^2} \quad (0 \le s \le N).
+\]
+Then for every $0 \le s \le N$,
+\begin{equation}\label{eq:T1}
+\tau_s \;=\; \sum_{j=0}^s (-1)^j \binom{N - j}{s - j} P_j, \qquad P_0 = 1.
+\end{equation}
+Indeed, $\mathsf{R}^s/s!$ transfers each increasing $s$-set from the right copy to the left up to a common sign. Writing the signed exterior coefficient matrix of $\psi$ across the $s$-cut as $\sum_\nu \sqrt{\lambda_\nu}\, v_\nu w_\nu^T$ with orthonormal families $\{v_\nu\}, \{w_\nu\}$ (unconjugated transpose into tensor coefficients), its row Gram equals $\Gamma_s$, and transferring gives $\sum_\nu \sqrt{\lambda_\nu}(v_\nu \wedge \psi) \otimes w_\nu$ up to sign. Thus $\tau_s = \sum_\nu \lambda_\nu \|v_\nu \wedge \psi\|^2$, and \eqref{eq:K14} yields \eqref{eq:T1} because $\sum_\nu \lambda_\nu \Gamma_j(v_\nu) = \binom{N - j}{s - j}\Gamma_j(\psi)$ by iterated partial trace.
+
+Set $X := \mathsf{R}^\dagger \mathsf{R}$. The CAR yield $[\mathsf{R}, \mathsf{R}^\dagger] = N_{\mathrm{left}} - N_{\mathrm{right}}$ and $[N_{\mathrm{left}} - N_{\mathrm{right}}, \mathsf{R}] = 2\mathsf{R}$, an $\mathfrak{su}(2)$ algebra. Commuting $X$ through $\mathsf{R}^s$ on the equal-number sector gives $X \mathsf{R}^s \Psi = \mathsf{R}^s (X - s(s + 1))\Psi$, whence in the state $\Psi$,
+\[
+\tau_1 \;=\; \langle X \rangle \;=\; \Delta, \qquad
+4\tau_2 \;=\; \langle X(X - 2) \rangle, \qquad
+36\tau_3 \;=\; \langle X(X - 2)(X - 6) \rangle.
+\]
+Applying Cauchy--Schwarz to $X^{1/2}\Psi$ and $X^{1/2}(X - 2)\Psi$ gives $\tau_3 \ge \frac{4}{9}\tau_2(\tau_2/\Delta - 1)$. By \eqref{eq:T1},
+\[
+\tau_2 \;=\; (N - 1)\Delta - D_2, \qquad
+D_3 \;=\; \binom{N - 1}{2}\Delta - (N - 2)\tau_2 + \tau_3.
+\]
+Consequently, the sufficient condition
+\begin{equation}\label{eq:T2}
+D_2 \;\ge\; \Bigl(\frac{N}{4} + \frac{1}{10}\Bigr)\Delta
+\end{equation}
+forces strict three-body positivity: setting $x := \tau_2/\Delta \in [0, 3N/4 - 11/10]$, we have
+\[
+\frac{D_3}{\Delta} \;\ge\; f(x) \;:=\; \binom{N - 1}{2} - (N - 2)x + \frac{4}{9}x(x - 1).
+\]
+At $x = 3N/4 - 1$, $f(x) = -1/9$ and $f'(x) = -(N - 2)/3$, so convexity of $f$ yields $D_3/\Delta \ge (N - 2)/30 - 1/9 > 0$ on the entire interval (Figure~\ref{fig:k3-part2}(a)).
+
+\subsection{Occupation restriction when \texorpdfstring{\eqref{eq:T2}}{(5.2)} fails}\label{sec:k3-occ}
+
+In natural orbitals, $A = \diag(x_i)$ and $L = \Tr(C^2) \le (N + 14)\Delta$ by Theorem~\ref{thm:cumulant}. We also prove
+\begin{equation}\label{eq:T3}
+L \;\le\; 16\Delta^2 + 4\Delta.
+\end{equation}
+Indeed, \eqref{eq:K6}--\eqref{eq:K8} give $L^2 \le \Delta(2L + \Tr C^3 + 4\Tr K_C^3)$ when $L > 0$. Every positive eigenvalue $\mu$ of $K_C$ obeys $\mu \le \sqrt{L/2}$: for a unit Hilbert--Schmidt Hermitian eigenmatrix $X_0$, $\mu = \Tr[C(X_0 \otimes X_0)]$, and compressing $X_0 \otimes X_0$ to antisymmetric pairs gives squared norm $(1 - \Tr X_0^4)/2 \le 1/2$. Therefore $L \le \Delta[2 + (1 + 2\sqrt{2})\sqrt{L}] \le \Delta(2 + 4\sqrt{L})$; solving the quadratic in $\sqrt{L}$ gives $\sqrt{L} \le 2\Delta + \sqrt{4\Delta^2 + 2\Delta} \le 4\Delta + 1/2$, and substituting back yields \eqref{eq:T3}.
+
+Sample independent occupation indicator vectors $I_1, I_2$ from the squared Slater determinant amplitudes of $\psi$ in natural orbitals. Let $a := (x_i)_i = \EE[I_1]$, $V := \Cov(I_1)$, and $v := \Var(a \cdot I_1) = a^T V a$. Then
+\[
+P_1 \Delta \;\ge\; \Var(I_1 \cdot I_2) \;=\; 2v + \Tr(V^2) \;\ge\; 2v + \frac{v^2}{P_1^2},
+\]
+where the first bound uses $I_1 \cdot I_2 \in [0, N]$ with mean $P_1$, the equality expands around $a$ using independence, and the last step applies matrix Cauchy--Schwarz ($v = a^T V a \le \|V\|_{\HS}\|a\|_2^2 = \|V\|_{\HS} P_1$, so $\Tr(V^2) \ge v^2/P_1^2$). Solving gives $P_1 \Delta - 2v \ge (\sqrt{N P_1} - P_1)^2 =: G$. Writing $s_3 := \sum_i x_i^3$ and $s_4 := \sum_i x_i^4$, expanding $L$ in natural orbitals yields
+\begin{equation}\label{eq:T4}
+4 D_2 \;=\; 2N\Delta - 2(N - 2s_3 + s_4) - L + 2(P_1 \Delta - 2v),
+\end{equation}
+using $2\Tr[(\bigwedge^2 A)\Gamma_2] = v + P_1^2 - s_3$. Since $1 - 2x^2 + x^3 = (1 - x)(1 + x - x^2)$, we have $N - 2s_3 + s_4 \le \frac{5}{4}\Delta$.
+
+If $\Delta \le N/20$, then \eqref{eq:T3} and \eqref{eq:T4} give $4 D_2 \ge (2N - 13/2 - 16\Delta)\Delta$, forcing \eqref{eq:T2} for $N \ge 1{,}000$. Otherwise $P_1 < 19N/20$, and Theorem~\ref{thm:cumulant} in \eqref{eq:T4} gives $4 D_2 \ge (N - 16.5)\Delta + 2G$. For $16 \le P_1 \le N/16$,
+\[
+\frac{G}{\Delta} \;=\; P_1 \frac{1 - \sqrt{P_1/N}}{1 + \sqrt{P_1/N}} \;\ge\; \frac{3}{5} P_1 \;\ge\; 9.6,
+\]
+while for $N/16 \le P_1 \le 19N/20$, checking endpoints gives $G/\Delta \ge P_1 \Delta/(4N) \ge 19N/1600$. Thus failure of \eqref{eq:T2} forces $P_1 < 16$ and, by definition of $D_2$, $J/N > N + P_1 - 2.4$.
+
+\subsection{Uncentered cubic estimate forcing a near-maximal pair eigenvalue}\label{sec:k3-uncentered}
+
+Assume \eqref{eq:T2} fails. Define the realignment $(K_H)_{ij,kl} := H_{il,jk}$ of $H$, together with $Z_H := \Tr_2(H^2)$ and $R_H := \Tr(Z_H^2)$. The uncentered cubic estimate is
+\begin{equation}\label{eq:T5}
+\frac{J^2}{N} \;\le\; \Tr(H^3) + 2\Tr(A Z_H) + 4\Tr(K_H^3).
+\end{equation}
+Indeed, for $\mathcal{D}_n := \sum_{k,l,m} H_{kl,mn} a_m^\dagger a_l a_k$, we have $|\sum_n \langle a_n^\dagger \mathcal{D}_n \rangle| = J$; applying Cauchy--Schwarz with $\sum_n \|a_n \psi\|^2 = N$ and the uncentered cubic anticommutator identity yields $\Tr(H^3)$ from the first sum, diagonal coefficient $4 - 2 = 2$ from normal-ordering the one-body squared norms (where the transpose convention $A = \Gamma_1^T$ is essential outside natural orbitals for complex bases), and $-\Tr(K_H^3)$ before the factor $-4$ from three within-pair transpositions.
+
+In every unit orbital direction $u$, duality gives $(Z_H)_{uu} = \sup |\langle a_u \psi, \mathcal{D}\psi \rangle|^2$ over unit skew cubic coefficient arrays $b_{klj}$. In the uncentered anticommutator, the first sum costs at most $h \le N$, the second sum $4\sum_k \|\dGamma(Y^{(k)})\psi\|^2$ ($Y^{(k)}_{lj} := \overline{b_{klj}}$) costs at most $4N$ since $\|\dGamma(Y)\psi\| = \|\sum_m (\sum_l Y_{lm} a_l^\dagger) a_m \psi\| \le \sum_m (\sum_l |Y_{lm}|^2)^{1/2} \|a_m \psi\| \le \sqrt{N}\,\|Y\|_{\HS}$ by Pauli and Cauchy--Schwarz (so $\|\dGamma(Y)\psi\|^2 \le N\|Y\|_{\HS}^2$), and the third term is nonpositive. Hence $Z_H \preceq 5N A$, $R_H \le 25 N^2 P_1$, and $2\Tr(A Z_H) \le 10 N P_1$.
+
+Let $X_i$ be orthonormal Hermitian eigenmatrices of $K_H$ with eigenvalues $\mu_i$. Diagonalizing $X_i$ in orbital space writes $\mu_i$ as the quadratic form of the zero-diagonal joint occupation matrix $p_{ab}$ at a real unit vector. With occupations $y_a$ in that basis, $p_{ab} \le (y_a + y_b)/2$ and $\sum_b p_{ab} = (N - 1)y_a$, so $\mu_i^2 \le \sum_{a,b} p_{ab}^2 \le (N - 1)P_1$. Because $P_1 < 16$ and $N \ge 1{,}000$, every positive eigenvalue of $K_H$ satisfies $\mu_i \le \kappa := N/4$.
+
+Set $\mathcal{B}_H := \sum_{\mu_i > 0} \mu_i^2 X_i \otimes X_i$ and $T_{+,H} := \sum_{\mu_i > 0} \mu_i^3$. As in Section~\ref{sec:k2-proj}, $H = \sum_i \mu_i X_i \otimes X_i$ and $Z_H = \sum_i \mu_i^2 X_i^2$ yield
+\[
+\|\Pi \mathcal{B}_H \Pi\|_{\HS}^2 \;\le\; \frac{\kappa T_{+,H} + R_H}{2}, \qquad
+\Tr(H^2 \mathcal{B}_H) \;\le\; R_H.
+\]
+Setting $J_0 := \Tr[(H - H^2/N)^2]$ and splitting $T_{+,H} = \Tr(H\mathcal{B}_H)$ gives
+\[
+T_{+,H} \;\le\; \sqrt{\frac{J_0(\kappa T_{+,H} + R_H)}{2}} + \frac{R_H}{N}
+\;\le\; \frac{\kappa J_0}{4} + \frac{T_{+,H}}{2} + \frac{R_H}{2\kappa} + \frac{R_H}{N}.
+\]
+Clearing $T_{+,H}/2$ and multiplying by $8$ gives $4\Tr(K_H^3) \le 4 T_{+,H} \le \frac{N}{2} J_0 + \frac{4 R_H}{\kappa} + \frac{8 R_H}{N} = \frac{N}{2} J_0 + \frac{24 R_H}{N} \le \frac{N}{2} J_0 + 600 N P_1$. Adding $2\Tr(A Z_H) \le 10 N P_1$ in \eqref{eq:T5} yields
+\[
+\frac{J^2}{N}
+\;\le\; \Tr(H^3) + \frac{N}{2} J_0 + 610 N P_1
+\;\le\; \Bigl(\frac{N}{2} + \frac{h^2}{2N}\Bigr) J + 610 N P_1,
+\]
+using $z + \frac{N}{2}(1 - z/N)^2 = \frac{N}{2} + \frac{z^2}{2N}$ on every eigenvalue $z$ of $H$. Since $J > N(N - 2.4)$ and $610/(N - 2.4) \le 610/997.6 < 0.62$ for all $N \ge 1{,}000$, dividing by $J$ gives $N + P_1 - 2.4 < \frac{N}{2} + \frac{h^2}{2N} + 0.62 P_1$. In particular, $P_1 < 7$ and $N - h \le (N^2 - h^2)/N < 5$.
+
+\subsection{Schatten-\texorpdfstring{$4$}{4} bound on the three-particle matrix}\label{sec:k3-s4}
+
+Let $\varphi$ be a unit skew eigenvector of $H$ at eigenvalue $h$, set $\mathcal{A}_\varphi := \sum_{i,j} \varphi_{ij} a_j a_i$, and put $\zeta := \mathcal{A}_\varphi \psi / \sqrt{h}$. Define orbital vectors $(f_i)_j := \sqrt{h}\,\overline{\varphi_{ij}}$ and $(N-1)$-forms $e_i := a_i \psi - a^\dagger(f_i)\zeta$ (with creation linear and annihilation antilinear). Then $\|\zeta\| = 1$, $\sum_i \|f_i\|^2 = h$, and $\sum_i \langle a^\dagger(f_i)\zeta, a_i \psi \rangle = h$, giving
+\begin{equation}\label{eq:T6}
+\sum_i \|e_i\|^2 + \sum_i \|a(f_i)\zeta\|^2 \;=\; N - h.
+\end{equation}
+The Gram matrix of $\{f_i\}$ equals $h\varphi\varphi^\dagger$; testing $h|\varphi\rangle\langle\varphi| \preceq H$ on unit product vectors $u \otimes v$ and taking the supremum over $v$ bounds it by $A$ (since $\|\sum_{i,j} u_i v_j a_j a_i \psi\| \le \|\sum_i u_i a_i \psi\|$), so its Hilbert--Schmidt norm is at most $\sqrt{P_1} < 3$. Because $\mathcal{A}_\varphi$ commutes with annihilators and has squared operator norm at most $N - 1$ on $(N-1)$-forms by the ordered-pair bound, we also have $\sqrt{P_1(\zeta)} \le (N - 1)\sqrt{P_1}/h < 3$.
+
+Let $\mathcal{M}_3$ have columns $a_k a_j a_i \psi$ indexed by ordered triples $(i, j, k)$; its squared Schatten-$4$ norm is $\|\mathcal{M}_3^\dagger \mathcal{M}_3\|_{\HS} = 6\sqrt{P_3}$. Substituting $a_i \psi = e_i + a^\dagger(f_i)\zeta$ splits $\mathcal{M}_3$ into four arrays with columns
+\[
+a_k a_j e_i, \qquad (f_i)_j a_k \zeta, \qquad -(f_i)_k a_j \zeta, \qquad a^\dagger(f_i) a_k a_j \zeta.
+\]
+For any family $z_i$ of forms of common degree $N - 1$ or $N - 3$, let $V(z)$ have columns $a_k a_j z_i$; applying Theorem~\ref{thm:k2} and the Hilbert--Schmidt triangle inequality to $V(z)V(z)^\dagger = \sum_i V(z_i)V(z_i)^\dagger$ gives $\|V(z)\|_{S_4}^2 \le \sqrt{2}\,N \sum_i \|z_i\|^2$. This controls the first array, while the middle two each have squared Schatten-$4$ norm $h\sqrt{P_1(\zeta)}$. For the fourth array, the Gram entry between $(i,j,k)$ and $(i',j',k')$ is
+\[
+\langle f_i, f_{i'} \rangle \langle a_k a_j \zeta, a_{k'} a_{j'} \zeta \rangle
+- \langle a_k a_j a(f_{i'})\zeta, a_{k'} a_{j'} a(f_i)\zeta \rangle.
+\]
+The first term is a tensor product of two Gram matrices, and the second permutes the entries of $V(z)^\dagger V(z)$ at $z_i = a(f_i)\zeta$ by swapping $i$ and $i'$, preserving Hilbert--Schmidt norm. Combining \eqref{eq:T6} with Theorem~\ref{thm:k2} at $N - 2$ for the pair Gram of $\zeta$, the sum of the four squared Schatten-$4$ norms is bounded by
+\[
+\sqrt{2}\,N\bigl(N - h + \sqrt{P_1}\bigr) + 2h\sqrt{P_1(\zeta)} \;<\; 18 N.
+\]
+By the triangle inequality and scalar Cauchy--Schwarz, $6\sqrt{P_3} < 72 N < \sqrt{6 N(N - 1)(N - 2)}$ for all $N \ge 1{,}000$, giving $P_3 < 144 N^2 < \binom{N}{3}$.
+
+In both regimes, $D_3$ is bounded below by $\min\bigl([\frac{N-2}{30} - \frac{1}{9}]\Delta,\; \binom{N}{3} - 144 N^2\bigr) > 0$. This bound persists under normalized finite orbital truncation, so equality forces $\Delta = 0$; extension to mixtures, complementary cuts, and entropy follows exactly as in Section~\ref{sec:k2-complete}, proving Theorem~\ref{thm:k3}. \qed
+
+\section{Every Fixed Cut for Sufficiently Large \texorpdfstring{$N$ (Proof of Theorem~\ref{thm:part2})}{N (Proof of Theorem 1.5)}}\label{sec:part2}
+
+We now present a completely self-contained proof of Theorem~\ref{thm:part2}, independent of Part~I. For $k = 1$, $D_1 = \Delta \ge m$ holds for all $N \ge 2$ with $c_1 = 1$, so fix an integer $k \ge 2$. First we show that any sequence of unit $N$-particle states approaching or exceeding Slater purity to leading order satisfies $\Delta/N \to 0$ (Sections~\ref{sec:part2-field}--\ref{sec:part2-rigidity}); then we prove local stability around the filled $N$-orbital subspace (Section~\ref{sec:part2-local}) and conclude by sequential contradiction (Section~\ref{sec:part2-conclusion}). Until the final extension, all orbital dimensions $d \ge N$ are finite and arbitrary; constants in $O_k$ depend only on $k$, and $\|\cdot\|_2$ denotes the Hilbert--Schmidt norm on coefficient arrays.
+
+\subsection{Dimension-independent estimates for field polynomials}\label{sec:part2-field}
+
+Work on the full fermionic Fock space. A \emph{normal word} has all creation operators to the left of all annihilation operators. For a fixed sign pattern of length $s$, write $\mathcal{W}(T)$ for the sum of the corresponding normal words contracted against an arbitrary ordered coefficient tensor $T$ with $s$ orbital indices. Operators act on the full Fock space; a particle window $[0, N_{\max}]$ specifies only the domain on which operator norms are evaluated.
+
+\begin{lemma}[Field and commutator bounds]\label{lem:field}
+On Fock-space vectors supported in particle numbers at most $N_{\max}$,
+\begin{equation}\label{eq:F1}
+\|\mathcal{W}(T)\| \;\le\; C_s (N_{\max} + 1)^{\lfloor s/2 \rfloor / 2} \|T\|_2.
+\end{equation}
+The same estimate holds on any window enlarged by a fixed integer $r_0 \ge 1$ (since $N_{\max} + r_0 + 1 \le (r_0 + 1)(N_{\max} + 1)$, adjusting $C_s$ by the factor $(r_0 + 1)^{\lfloor s/2 \rfloor / 2}$). Moreover, the commutator of two even normal polynomials of degrees $2r, 2s$ with unit-norm coefficient arrays is bounded on $[0, N_{\max}]$ by $C_{r,s}(N_{\max} + 1)^{(r + s)/2 - 1}$.
+\end{lemma}
+
+\begin{proof}
+To reorder two normal blocks of lengths $s, t$, commute fields across the two blocks via the CAR while preserving internal orders. The uncontracted term equals the reversed product with sign $(-1)^{st}$. Every other term has $b \ge 1$ contractions between the blocks, leaving internally normal blocks of lengths $t - b$ and $s - b$ with coefficients sliced at the $b$ contracted indices. Explicitly, moving the $b$ contracted indices first and writing $T_{\mathbf{i}}$ and $U_{\pi \mathbf{i}}$ for the remaining slices ($\mathbf{i} \in \{1, \dots, d\}^b$, $\pi$ the pairing permutation), the contracted term is (up to sign)
+\[
+\sum_{\mathbf{i}} \mathcal{W}_{t-b}(U_{\pi\mathbf{i}})\,\mathcal{W}_{s-b}(T_{\mathbf{i}}),
+\qquad
+\sum_{\mathbf{i}} \|U_{\pi\mathbf{i}}\|_2 \|T_{\mathbf{i}}\|_2
+\;\le\; \Bigl(\sum_{\mathbf{i}} \|U_{\pi\mathbf{i}}\|_2^2\Bigr)^{1/2}
+\Bigl(\sum_{\mathbf{i}} \|T_{\mathbf{i}}\|_2^2\Bigr)^{1/2}
+\;=\; \|U\|_2 \|T\|_2
+\]
+by Cauchy--Schwarz, with zero dimension factor. Adjoints reverse indices and conjugate coefficients with the same norm bound. Because the right block maps $[0, N_{\max}]$ into $[0, N_{\max} + s - b]$, enlarging the window by $s$ only multiplies $C_{t-b}$ by a degree-dependent constant; no intermediate projection is needed.
+
+We prove \eqref{eq:F1} by induction on $s$, starting from $s = 0$ and the one-field CAR bound $\|\sum_i c_i a_i\| \le \|c\|_2$. For odd $s$, bound $\mathcal{W}^\dagger \mathcal{W} \le \{\mathcal{W}^\dagger, \mathcal{W}\}$; commuting the two blocks cancels the uncontracted term, leaving blocks of length at most $s - 1$, so induction and the slice bound yield squared norm at most $C_s^2(N_{\max} + 1)^{(s-1)/2}\|T\|_2^2$. For even $s$ with at least one creation, write $\mathcal{W} = \sum_i a_i^\dagger \mathcal{W}_i$; testing against a unit vector supported in $[0, N_{\max} + s]$ and using $\sum_i \|a_i \eta\|^2 \le N_{\max} + s$ with Cauchy--Schwarz and the $(s-1)$ bound proves \eqref{eq:F1}. Pure annihilation words follow by adjunction.
+
+Dividing each even normal pattern of length $2r$ ($1 \le r \le k$) by $N^{r/2}$ defines a \emph{normalized test} when $\|T\|_2 \le 1$. On any window contained in $[0, 2N]$, normalized tests are uniformly bounded in $N$, and any two normalized tests of degrees $2r, 2s$ have commutator norm $O_k(N^{-1})$: by \eqref{eq:F1} and the slice Cauchy--Schwarz bound, every contracted term with $b \ge 1$ contractions leaves blocks of lengths $2r - b$ and $2s - b$, contributing exponent $(\lfloor (2r - b)/2 \rfloor + \lfloor (2s - b)/2 \rfloor)/2 = (r + s - 2\lceil b/2 \rceil)/2 \le (r + s)/2 - 1$ (so both $b = 1$ and $b = 2$ give $O_k(N^{-1})$, and $b \ge 3$ is strictly smaller).
+\end{proof}
+
+\subsection{Finite adaptive ensemble with small fluctuations}\label{sec:part2-ensemble}
+
+For a unit vector $\phi$ in Fock space, let $\mu(\phi)$ be the concatenation (separating real and imaginary parts into a real Hilbert space) of all normalized expectation arrays of even normal patterns of length $2r$ ($1 \le r \le k$), each divided by $N^{r/2}$. By duality in \eqref{eq:F1}, $\|\mu(\phi)\|_2 = O_k(1)$ on $[0, 2N]$. Call $\phi$ \emph{regular} if both Hermitian parts $(\mathcal{W} + \mathcal{W}^\dagger)/2$ and $(\mathcal{W} - \mathcal{W}^\dagger)/(2i)$ of every normalized test $\mathcal{W}$ have variance at most $\delta := N^{-1/20}$ in $\phi$.
+
+\begin{lemma}[Finite adaptive ensemble]\label{lem:ensemble}
+For every unit $N$-particle vector $\psi$, there exists a finite ensemble of unit Fock-space vectors supported in $N \pm o(N)$ particle sectors whose nonregular probability mass tends to $0$ as $N \to \infty$ and whose average normalized expectation vector satisfies
+\begin{equation}\label{eq:F2}
+\bigl\|\mu(\psi) - \EE_{\mathrm{leaf}}\bigl[\mu(\phi)\bigr]\bigr\|_2 \;=\; o(1),
+\end{equation}
+uniformly in $\psi$ and in the orbital dimension $d$.
+\end{lemma}
+
+\begin{proof}
+At any nonregular node $\phi$, select a Hermitian part of a normalized test with variance $> \delta$ and subtract its mean to form $\Xi$ with $\langle \Xi \rangle_\phi = 0$ and $\langle \Xi^2 \rangle_\phi > \delta$. Set $\eta := \delta^2$ and form two children by applying
+\[
+\mathcal{K}_\pm \;=\; I \pm \eta \Xi - \frac{1}{2}\eta^2 \Xi^2,
+\]
+normalizing each child and assigning branching probabilities proportional to $\|\mathcal{K}_\pm \phi\|^2$. Each split widens the particle-number support by at most $4k$ on each side. Stopping every branch once it is regular or reaches maximum depth $\ell_* := \lceil \delta^{-7} \rceil$ keeps all nodes inside $N \pm 4k \ell_* = N \pm o(N) \subset [0, 2N]$ for large $N$.
+
+For any normalized test $\mathcal{W}$, since $\frac{1}{2}(\mathcal{K}_+^2 + \mathcal{K}_-^2) = I + \frac{1}{4}\eta^4 \Xi^4$ and $\|[\mathcal{W}, \mathcal{K}_\pm]\| = O_k(N^{-1})$ by Lemma~\ref{lem:field}, the weighted child average of $\langle \mathcal{W} \rangle$ differs from $\langle \mathcal{W} \rangle_\phi$ by at most $C_k(\eta^4 + N^{-1})$ uniformly in $\|T\|_2 \le 1$. By duality, the array difference $e$ of each fixed pattern obeys $\|e\|_2 = \sup_{\|T\|_2 = 1} |\sum_I T_I e_I| \le C_k(\eta^4 + N^{-1})$; summing over the $\sum_{r=1}^k (2r + 1)$ patterns gives $\|\mu(\phi) - \EE_{\mathrm{child}}[\mu]\|_2 \le C'_k(\eta^4 + N^{-1})$.
+
+Each child has unnormalized squared norm $1 + O_k(\eta^3)$ (since $\langle \Xi \rangle_\phi = 0$) and normalized expectation $\langle \Xi \rangle_{\phi_\pm} = \pm 2\eta \langle \Xi^2 \rangle_\phi + O_k(\eta^3)$. Since the two weights tend uniformly to $1/2$, $\eta^3 = o(\eta\delta)$, and the uncentered observable is a real linear functional of norm $\le 1$ on $\mu$, the expected squared distance from the child mean vector to the weighted child average is at least $c \eta^2 \delta^2$ for an absolute constant $c > 0$. Because the squared norm of the weighted average differs from $\|\mu(\phi)\|_2^2$ by $O_k(\eta^4 + N^{-1}) = o(\eta^2 \delta^2)$, each split increases $\EE[\|\mu\|_2^2]$ by at least $\frac{1}{2} c \eta^2 \delta^2 = \frac{1}{2} c \delta^6$.
+
+Let $S_{\mathrm{split}}$ be the random number of splits along a root-to-leaf path (stopped at regularity or depth $\ell_*$). Summing the drift over the stopping time yields
+\[
+\frac{1}{2} c \delta^6\,\EE[S_{\mathrm{split}}] \;\le\; \EE_{\mathrm{leaf}}\bigl[\|\mu(\phi)\|_2^2\bigr] - \|\mu(\psi)\|_2^2 \;=\; O_k(1),
+\]
+so $\EE[S_{\mathrm{split}}] = O_k(\delta^{-6})$. Every nonregular leaf has $S_{\mathrm{split}} = \ell_* \ge \delta^{-7}$, so Markov's inequality gives $\Pr(\text{nonregular leaf}) \le \EE[S_{\mathrm{split}}]/\ell_* = O_k(\delta) \to 0$. Summing the one-step mean errors along depth at most $\ell_*$ gives $\|\mu(\psi) - \EE_{\mathrm{leaf}}[\mu(\phi)]\|_2 \le O_k(\ell_*(\eta^4 + N^{-1})) = O_k(\delta + N^{-1}\delta^{-7}) = o(1)$, proving \eqref{eq:F2}.
+\end{proof}
+
+\subsection{Approximate Wick expansion on regular leaves}\label{sec:part2-wick}
+
+\begin{lemma}[Approximate gauge-breaking Wick expansion]\label{lem:wick}
+On every regular leaf $\phi$, every even normal expectation array of length $2r$ ($1 \le r \le k$) differs in Hilbert--Schmidt norm from the signed sum over pairings of its two-field expectations (including anomalous $a_i a_j$ and $a_i^\dagger a_j^\dagger$ pairings) by $o(N^{r/2})$.
+\end{lemma}
+
+\begin{proof}
+First consider any odd normal polynomial $\mathcal{W} = \mathcal{W}(T)$ of length $s = 2r - 1 \ge 3$, and set
+\[
+L_{\mathcal{W}} \;=\; \sum_i \bigl(\langle \{\mathcal{W}, a_i^\dagger\} \rangle a_i + \langle \{\mathcal{W}, a_i\} \rangle a_i^\dagger\bigr), \qquad
+\mathcal{W}' \;=\; \mathcal{W} - L_{\mathcal{W}}.
+\]
+By the CAR, $\langle \{(\mathcal{W}')^\dagger, \mathcal{W}'\} \rangle = \langle \{\mathcal{W}^\dagger, \mathcal{W}\} \rangle - \sum_i (|\langle \{\mathcal{W}, a_i^\dagger\} \rangle|^2 + |\langle \{\mathcal{W}, a_i\} \rangle|^2)$. To evaluate the single-contraction part of $\{\mathcal{W}^\dagger, \mathcal{W}\}$, write a monomial of $\mathcal{W}$ as $f_1 \cdots f_s$ and one of $\mathcal{W}^\dagger$ as $g_s^\dagger \cdots g_1^\dagger$ (with $s = 2r - 1$ odd). Commuting $g_s^\dagger, \dots, g_1^\dagger$ across $f_1 \cdots f_s$ in order, the uncontracted product picks up $(-1)^{s^2} = -1$ and cancels $\mathcal{W}^\dagger \mathcal{W}$, while a single contraction of $f_j$ against $g_\ell^\dagger$ requires passing $s - \ell$ earlier adjoints across all $s$ fields of $\mathcal{W}$ (sign $(-1)^{s(s-\ell)}$), passing $g_\ell^\dagger$ across $f_s, \dots, f_{j+1}$ (sign $(-1)^{s - j}$), and then passing the remaining $\ell - 1$ adjoints across the $s - 1$ surviving fields of $\mathcal{W}$ (sign $(-1)^{(\ell - 1)(s - 1)}$). Since $s$ is odd, $(-1)^{s(s-\ell) + s - j + (\ell - 1)(s - 1)} = (-1)^{j + \ell} = (-1)^{j - 1}(-1)^{\ell - 1}$. Meanwhile, for any field $h \in \{a_i^\dagger, a_i\}$, moving $h$ across an odd-length monomial via the CAR gives the exact sum over slots
+\begin{align*}
+\{f_1 \cdots f_s, h\} &\;=\; \sum_{j=1}^s (-1)^{j-1} \{f_j, h\}\, f_1 \cdots \widehat{f_j} \cdots f_s, \\
+\{g_1 \cdots g_s, h\}^\dagger &\;=\; \sum_{\ell=1}^s (-1)^{\ell-1} \{g_\ell, h\}\, g_s^\dagger \cdots \widehat{g_\ell^\dagger} \cdots g_1^\dagger
+\end{align*}
+(valid also when fields repeat, since every scalar $\{f_j, h\} \in \{0, 1\}$ is real). Because $\sum_i (\{g_\ell, a_i^\dagger\}\{f_j, a_i^\dagger\} + \{g_\ell, a_i\}\{f_j, a_i\}) = \{g_\ell^\dagger, f_j\}$, summing over $i$ matches every single-contraction term of $\{\mathcal{W}^\dagger, \mathcal{W}\}$ identically, showing that its entire single-contraction part equals
+\[
+\sum_i \bigl(\{\mathcal{W}, a_i^\dagger\}^\dagger \{\mathcal{W}, a_i^\dagger\} + \{\mathcal{W}, a_i\}^\dagger \{\mathcal{W}, a_i\}\bigr).
+\]
+Terms with two or more contractions leave blocks of length $\le 2r - 3$ and have expectation $O_k(N^{r-2})\|T\|_2^2$ by \eqref{eq:F1}. Subtracting the scalar squares leaves the variances of the even deletion sums; by regularity of $\phi$ (bounding each non-Hermitian variance by twice the sum of variances of its Hermitian parts and summing slice norms over $i$), their total is $O_k(\delta N^{r-1})\|T\|_2^2$, whence
+\begin{equation}\label{eq:F3}
+\|(\mathcal{W} - L_{\mathcal{W}})\phi\|^2 \;\le\; O_k\bigl((\delta + N^{-1}) N^{r-1}\bigr)\|T\|_2^2.
+\end{equation}
+
+We now prove the Wick approximation in array Hilbert--Schmidt norm by induction on $r \in \{1, \dots, k\}$. For the base case $r = 1$, a $2$-field expectation array equals its single pairing identically (error $0$). For $r \ge 2$, any even test starting with a creation writes as $\sum_i a_i^\dagger \mathcal{W}_i$ with $\mathcal{W}_i$ of odd length $2r - 1$; replacing $\mathcal{W}_i$ by $L_{\mathcal{W}_i}$ changes the expectation by $o(N^{r/2})\|T\|_2$ by \eqref{eq:F3}, Cauchy--Schwarz, and $\sum_i \|a_i \phi\|^2 = N + o(N)$. Expanding $L_{\mathcal{W}_i}$ pairs the leading creation with every subsequent field with the exact deletion sign, leaving normal expectations of length $2(r - 1)$. Pure annihilation patterns follow by adjunction. By duality, the $2r$-field expectation array agrees up to $o(N^{r/2})$ in Hilbert--Schmidt norm with the signed sum of tensor products of $2$-field arrays with $(2r - 2)$-field arrays; applying the induction hypothesis at $r - 1$ (since each $2$-field array has norm $O(\sqrt{N})$ by \eqref{eq:F1}, and multiplying on disjoint slots multiplies Hilbert--Schmidt norms) completes the induction.
+\end{proof}
+
+\subsection{Leading coefficient and rigidity on the pairing simplex}\label{sec:part2-rigidity}
+
+\begin{lemma}[Rigidity at leading order]\label{lem:rigidity}
+For every sequence of unit $N$-particle vectors ($N \to \infty$) and fixed $k \ge 2$,
+\[
+\limsup_{N \to \infty} \frac{\Tr(\Gamma_k^2)}{\binom{N}{k}} \;\le\; 1.
+\]
+Moreover, if $\Tr(\Gamma_k^2)/\binom{N}{k} \to 1$, then $\Delta/N \to 0$.
+\end{lemma}
+
+\begin{proof}
+On a leaf $\phi$, define the one-body array $\gamma_{ij} := \langle a_i^\dagger a_j \rangle_\phi$ and the anomalous pairing array $\alpha_{ij} := \langle a_i a_j \rangle_\phi$. The generalized Gram matrix of all vectors $a_i \phi, a_i^\dagger \phi$ lies between $0$ and $I$ (by the CAR anticommutator bound on arbitrary linear combinations). Comparing the upper-left blocks of its square and itself yields
+\[
+0 \;\preceq\; \gamma \;\preceq\; I, \qquad
+\|\gamma\|_2^2 + \|\alpha\|_2^2 \;\le\; \Tr(\gamma) \;=\; N + o(N),
+\]
+and the off-diagonal block $\alpha$ has operator norm at most $1$.
+
+Let $\mathcal{E}_k$ be the ordered expectation array of $k$ creations followed by $k$ annihilations in reverse index order; in the initial $N$-particle state $\psi$, $\|\mathcal{E}_k(\psi)\|_2^2 = (k!)^2 \Tr(\Gamma_k^2)$. On a regular leaf $\phi$, put $t := \|\gamma\|_2^2/N$ and $b := \|\alpha\|_2^2/N$ (so $t, b \ge 0$ and $t + b \le 1 + o(1)$). Applying Lemma~\ref{lem:wick},
+\begin{equation}\label{eq:F4}
+\frac{\|\mathcal{E}_k(\phi)\|_2^2}{k!\, N^k}
+\;=\; W_k(t, b) + o(1),
+\qquad
+W_k(t, b) \;:=\; \sum_{0 \le 2j \le k} \binom{k}{2j} \frac{\binom{2j}{j}}{4^j} t^{k - 2j} b^{2j}.
+\end{equation}
+Indeed, each Wick pairing with $j$ creation pairs also has $j$ annihilation pairs; there are $(k!)^2/[(k - 2j)! 4^j (j!)^2]$ such pairings, each contributing squared norm $N^k t^{k - 2j} b^{2j}$. For the inner product of two distinct pairings $\pi \neq \pi'$ on the $2k$ index slots, form the $2$-regular overlap multigraph whose $2k$ vertices are the slots and whose red and blue edges are the $k$ pairs of $\pi$ and $\pi'$. Its connected components are even alternating cycles; a component has length $2$ precisely when $\pi$ and $\pi'$ share that edge, so $\pi \neq \pi'$ forces at least one cycle of length $\ge 4$ and therefore at most $k - 1$ components in total. Each cycle of length $2q$ contracts to a trace of a product of $2q$ matrices drawn from $\{\gamma, \alpha, \gamma^T, \alpha^\dagger, \alpha^*\}$, bounded by $O_k(N)$ via $|\Tr(M_1 \cdots M_{2q})| \le \|M_1\|_2 \|M_2\|_2 \prod_{r=3}^{2q} \|M_r\|_{\op} \le N + o(N)$ with zero dimension loss; multiplying over at most $k - 1$ cycles gives $O_k(N^{k-1}) = o(N^k)$.
+
+Observe that $W_k(t, b) \le (t + b)^k \le 1$ on the simplex $t, b \ge 0, t + b \le 1$, with strict inequality $W_k(t, b) < 1$ everywhere except $(t, b) = (1, 0)$ (for $t, b > 0$ odd powers of $b$ are absent; for $t = 0$ and even $k \ge 2$, the sole term has coefficient $\binom{k}{k/2} 4^{-k/2} < 1$; see Figure~\ref{fig:k3-part2}(b)). By \eqref{eq:F2}, convexity of $\|\cdot\|_2^2$, and the vanishing mass of nonregular leaves, $\|\mathcal{E}_k(\psi)\|_2^2/(k! N^k) \le 1 + o(1)$, proving the $\limsup$ bound.
+
+Now assume $\Tr(\Gamma_k^2)/\binom{N}{k} \to 1$, and set $\mathcal{Y} := \mathcal{E}_k(\phi)/\sqrt{k! N^k}$ for a random leaf $\phi$. Then $\EE[\|\mathcal{Y}\|_2^2] \to 1$ and $\|\EE[\mathcal{Y}]\|_2^2 \to 1$, so $\mathcal{Y}$ concentrates in mean square. By \eqref{eq:F4} and continuity of $W_k$ on the compact simplex, $t \to 1$ and $b \to 0$ in probability. Hence anomalous pairings vanish in the normalized Wick expansion, and $\mathcal{E}_k(\phi)$ reduces to the $k \times k$ minor determinants of $\gamma$. For two independent regular leaves with one-body matrices $\gamma, \gamma'$,
+\[
+\frac{k!}{N^k} \Tr\Bigl(\bigwedge^k(\gamma \gamma')\Bigr)
+\;=\; \Bigl(\frac{\Tr(\gamma \gamma')}{N}\Bigr)^k + O_k(N^{-1}),
+\]
+since every non-identity permutation in the antisymmetrizer has at most $k - 1$ cycles of trace $O(N)$. By mean-square concentration of $\mathcal{Y}$, the left-hand side has expectation tending to $1$; since $0 \le \Tr(\gamma\gamma')/N \le 1 + o(1)$, its first power also has expectation tending to $1$, giving $\|\EE[\gamma]\|_2^2/N \to 1$. By the one-body component of \eqref{eq:F2},
+\begin{equation}\label{eq:F5}
+\Delta \;=\; N - \Tr\bigl(\Gamma_1(\psi)^2\bigr) \;=\; o(N),
+\end{equation}
+preventing individual near-Slater leaves from occupying distinct subspaces.
+\end{proof}
+
+\subsection{Local stability near a filled \texorpdfstring{$N$}{N}-orbital subspace}\label{sec:part2-local}
+
+\begin{lemma}[Local particle--hole stability]\label{lem:local}
+Along any sequence of unit pure $N$-particle vectors satisfying \eqref{eq:F5} with $m(\psi) = N - \sum_{i=1}^N x_i > 0$ (where $x_1 \ge x_2 \ge \dots$ are the decreasing natural occupations),
+\[
+\liminf_{N \to \infty} \frac{D_k(\psi)}{m(\psi)\binom{N - 1}{k - 1}} \;\ge\; \min\Bigl(\frac{1}{2},\, \frac{2}{k}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\Pi_N$ project onto the first $N$ natural orbitals, and let $\mathcal{N}_{\mathrm{ex}}$ be the random number of particles outside $\Pi_N$ (equivalently, the number of holes inside $\Pi_N$) in the natural occupation distribution, with mean $m = \EE[\mathcal{N}_{\mathrm{ex}}] = \sum_{i > N} x_i = \sum_{i \le N}(1 - x_i) \le \Delta = o(N)$ (the contributions to $\Delta$ inside and outside $\Pi_N$ are at least $x_N m$ and $(1 - x_N)m$).
+
+Put $\Pi_N^{\wedge k} := \bigwedge^k \Pi_N$ in the increasing basis. Its overlap with $\Gamma_k$ equals $\EE[\binom{N - \mathcal{N}_{\mathrm{ex}}}{k}]$, giving the exact identity
+\begin{equation}\label{eq:F6}
+\binom{N}{k} - \Tr(\Gamma_k^2)
+\;=\; 2\biggl[\binom{N}{k} - \EE\binom{N - \mathcal{N}_{\mathrm{ex}}}{k}\biggr]
+- \bigl\|\Gamma_k - \Pi_N^{\wedge k}\bigr\|_2^2.
+\end{equation}
+Fix $\varepsilon := 1/(8k)$ and split $m = m_s + m_b$ with $m_s := \EE[\mathcal{N}_{\mathrm{ex}}\mathbf{1}_{\mathcal{N}_{\mathrm{ex}} \le \varepsilon N}]$. When $\mathcal{N}_{\mathrm{ex}} \le \varepsilon N$, $\binom{N}{k} - \binom{N - \mathcal{N}_{\mathrm{ex}}}{k} = \sum_{j=0}^{\mathcal{N}_{\mathrm{ex}} - 1} \binom{N - 1 - j}{k - 1} \ge \frac{3}{4}\mathcal{N}_{\mathrm{ex}}\binom{N - 1}{k - 1}$ for large $N$ because $(1 - \varepsilon)^{k - 1} > 3/4$. For every $\mathcal{N}_{\mathrm{ex}}$, $\binom{N}{k} - \binom{N - \mathcal{N}_{\mathrm{ex}}}{k} \ge \frac{\mathcal{N}_{\mathrm{ex}}}{N}\binom{N}{k} = \frac{\mathcal{N}_{\mathrm{ex}}}{k}\binom{N - 1}{k - 1}$. Hence twice the bracket in \eqref{eq:F6} is at least
+\begin{equation}\label{eq:F7}
+\binom{N - 1}{k - 1}\Bigl(\frac{3}{2} m_s + \frac{2}{k} m_b\Bigr).
+\end{equation}
+
+We now show
+\begin{equation}\label{eq:F8}
+\bigl\|\Gamma_k - \Pi_N^{\wedge k}\bigr\|_2^2 \;\le\; \binom{N - 1}{k - 1}\bigl(m_s + o(m)\bigr).
+\end{equation}
+Perform a particle--hole transformation on $\Pi_N$: the new annihilators are $a_i^\dagger$ for $i \le N$ and $a_i$ for $i > N$. They satisfy the CAR, the reference Slater determinant is their vacuum, and their total quasiparticle number operator equals $2\mathcal{N}_{\mathrm{ex}}$ on the original $N$-particle sector.
+
+Normal-ordering the original $2k$ fields in the new variables yields $\Pi_N^{\wedge k}$ from the completely contracted term. Terms with two uncontracted fields produce the linear operator obtained by replacing one slot of $\Pi_N^{\wedge k}$ by $E := \Gamma_1 - \Pi_N$ (the coefficient of $z$ in $\bigwedge^k(\Pi_N + z E)$, since fixed original particle number kills $a_i a_j$ and $a_i^\dagger a_j^\dagger$ terms). This linear operator is diagonal: $-\sum_{i \in I}(1 - x_i)$ on an all-inside $k$-set $I$, $x_j$ on a $k$-set with one outside index $j$, and $0$ otherwise. Its squared Hilbert--Schmidt norm is bounded by
+\[
+\binom{N - 1}{k - 1}\sum_{i \le N}(1 - x_i)^2 + \binom{N}{k - 1}\sum_{j > N} x_j^2 + \binom{N - 2}{k - 2} m^2.
+\]
+To bound $\|E\|_2^2 = \sum_{i \le N}(1 - x_i)^2 + \sum_{j > N} x_j^2 \le m_s + o(m)$, split the mean occupation deviation from $\Pi_N$ on $\{\mathcal{N}_{\mathrm{ex}} \le \varepsilon N\}$ (whose entries are bounded by $1 - x_N$ inside and $x_N$ outside and sum to $m_s$ on each side, giving squared norm $\le m_s$) and $\{\mathcal{N}_{\mathrm{ex}} > \varepsilon N\}$ (whose norm is at most $\sqrt{2N}\Pr(\mathcal{N}_{\mathrm{ex}} > \varepsilon N) \le \sqrt{2}\,m/(\varepsilon\sqrt{N}) = o(\sqrt{m})$). Since $m = o(N)$, the squared norm of the linear term is bounded by the right-hand side of \eqref{eq:F8}.
+
+Every remaining term has $2l \ge 4$ uncontracted quasiparticle fields ($2 \le l \le k$). For fixed $k$, there are boundedly many inside/outside patterns; the $k - l$ reference deltas contribute at most $N^{(k - l)/2}$ to the array norm. Writing $\psi = \sum_{j=0}^N \psi_j$ by $\mathcal{N}_{\mathrm{ex}} = j$ (so $m = \sum_{j=1}^N j \|\psi_j\|^2$), any normal pattern $\mathcal{Q}(T)$ of degree $2l$ with $\|T\|_2 = 1$ changes $2\mathcal{N}_{\mathrm{ex}}$ by at most $2l$, hence couples only sectors with $|j - j'| \le l$. On each positive-sector pair $(j, j')$ with $j, j' \ge 1$ and $|j - j'| \le l$, applying \eqref{eq:F1} in the quasiparticle Fock space (where the quasiparticle number on $\psi_j$ is $2j$) bounds $|\langle \psi_{j'}, \mathcal{Q}(T)\psi_j \rangle| \le C_k (1 + j)^{l/2}\|\psi_j\|\|\psi_{j'}\|$. Using $(1 + j)^{l/2} \le C'_k N^{(l - 2)/2} \sqrt{j j'}$ (valid since $l \ge 2$ and $1 \le j, j' \le N$ with $|j - j'| \le l$) and AM--GM ($\sqrt{j j'}\|\psi_j\|\|\psi_{j'}\| \le \frac{1}{2}(j\|\psi_j\|^2 + j'\|\psi_{j'}\|^2)$), summing over $j, j' \ge 1$ with $|j - j'| \le l$ yields at most $C''_k N^{(l - 2)/2} m$. The vacuum-to-vacuum term ($j = j' = 0$) vanishes by normal ordering, while the finitely many terms with one vacuum index ($j = 0, 1 \le j' \le l$ or vice versa) satisfy $(1 + j')^{l/2} = O_k(1)$ and $\|\psi_{j'}\| \le \sqrt{m}$, contributing $O_k(\sqrt{m})$ by \eqref{eq:F1}. Multiplying by the delta factor $N^{(k - l)/2}$ and applying duality, all nonlinear terms combined have Hilbert--Schmidt norm $O_k((m + \sqrt{m})N^{(k - 2)/2}) = o(\sqrt{m N^{k - 1}})$ (since $m/N \to 0$ and $1/N \to 0$, independently of how small $m > 0$ may be). The triangle inequality proves \eqref{eq:F8}, and combining \eqref{eq:F6}--\eqref{eq:F8} yields
+\[
+D_k(\psi) \;\ge\; \binom{N - 1}{k - 1}\Bigl(\frac{1}{2} m_s + \frac{2}{k} m_b - o(m)\Bigr),
+\]
+proving Lemma~\ref{lem:local}.
+\end{proof}
+
+\subsection{Conclusion and equality}\label{sec:part2-conclusion}
+
+\begin{proof}[Proof of Theorem~\ref{thm:part2}]
+For fixed $k \ge 2$, suppose no dimension-independent threshold $N_0(k)$ and stability constant $c_k > 0$ existed such that $D_k(\psi) \ge c_k \binom{N - 1}{k - 1} m(\psi)$ for all finite-dimensional unit pure states $\psi$ with $N \ge N_0(k)$. Then there would be a sequence of non-Slater states $\psi_n \in \bigwedge^{N_n} \CC^{d_n}$ ($N_n \to \infty$, $m(\psi_n) > 0$) with $\limsup_{n\to\infty} D_k(\psi_n)/[\binom{N_n - 1}{k - 1} m(\psi_n)] \le 0$. Because $m(\psi_n) \le N_n$, we have $\binom{N_n - 1}{k - 1} m(\psi_n) \le k \binom{N_n}{k}$, forcing $\Tr(\Gamma_k(\psi_n)^2)/\binom{N_n}{k} \ge 1 - o(1)$, hence $= 1 + o(1)$ by Lemma~\ref{lem:rigidity}. Lemma~\ref{lem:rigidity} then yields $\Delta(\psi_n)/N_n \to 0$, contradicting Lemma~\ref{lem:local}.
+
+Because $N_0(k)$ and $c_k$ are independent of the finite orbital dimension $d$, passage to arbitrary separable $\HH$ follows by normalized finite orbital truncation (purities converge by trace-norm continuity of reduced density matrices, and $m(\psi) = N - \sum_{i=1}^N x_i(\psi)$ is continuous by Ky Fan's variational principle for the sum of the $N$ largest eigenvalues of $\Gamma_1$). Complementary cuts ($j = N - k$), mixed states, Slater uniqueness, and von Neumann entropy follow verbatim as in Section~\ref{sec:k2-complete}.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Theorems~\ref{thm:k2}--\ref{thm:part2} resolve the sharp Carlen--Lieb--Reuvers purity and entropy conjectures across all $N \ge 3$ at $k = 2$, across every proper cut for $2 \le N \le 7$, across all $N \ge 1{,}000$ at $k = 3$, and across every fixed cut $k \ge 1$ for all $N \ge N_0(k)$, while sharpening Christiansen's truncated two-body cumulant bound fivefold asymptotically. Three natural directions remain open (see the grey region of Figure~\ref{fig:overview}(b)):
+
+\begin{openquestion}[Finite-$N$ intermediate cuts and explicit thresholds]\label{oq:finiteN}
+Can the explicit three-particle threshold $N \ge 1{,}000$ of Theorem~\ref{thm:k3} be lowered all the way to $N = 8$, closing the finite window $8 \le N \le 999$ at $k = 3$, and can the non-explicit threshold $N_0(k)$ and stability constant $c_k$ of Theorem~\ref{thm:part2} be made explicit for $k \ge 4$?
+\end{openquestion}
+
+\begin{openquestion}[Growing cuts $k \sim \alpha N$]\label{oq:growingk}
+Does the sharp bound $\Tr(\rho_k^2) \le \binom{N}{k}^{-1}$ hold uniformly when the cut size grows proportionally to $N$ (in particular at the midpoint $k = \lfloor N/2 \rfloor$ for all $N \ge 8$)? In Part~II, the error bounds in Lemmas~\ref{lem:field}--\ref{lem:local} carry $k$-dependent prefactors from the number of normal patterns, so growing cuts require a mechanism avoiding factorial dependence on $k$.
+\end{openquestion}
+
+\begin{openquestion}[Optimal additive constant in the truncated two-body cumulant bound]\label{oq:cumulant}
+Theorem~\ref{thm:cumulant} lowers the asymptotic leading coefficient in $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le C N \Delta + O(\Delta)$ from Christiansen's $C = 5$ to $C = 1$. In fact, the leading coefficient $C = 1$ is exact: for every $N \ge 3$ and $d = 2N$, the equal superposition $\psi = \frac{1}{\sqrt{2}}(e_1 \wedge \dots \wedge e_N + e_{N+1} \wedge \dots \wedge e_{2N})$ of two Slater determinants on disjoint orbital blocks differs in $N \ge 3$ orbitals, so $A = \frac{1}{2}I_{2N}$, $\Delta = N/2$, and $C = \gamma_2^{\Psi,T}$ acts on the $\binom{2N}{2}$-dimensional antisymmetric subspace with eigenvalues $+\frac{1}{2}$ within each $N$-orbital block and $-\frac{1}{2}$ across blocks, yielding $L = \frac{1}{4}\binom{2N}{2}$ and $L/\Delta = N - \frac{1}{2}$. On the upper side, retaining $\avgf \le 2 - 6r/z$ in \eqref{eq:K10} already lowers the additive constant in Theorem~\ref{thm:cumulant} from $14$ to $25/2$. What is the sharp additive constant $c_0 \in [-\frac{1}{2}, \frac{25}{2}]$ in $\|\gamma_2^{\Psi,T}\|_{\HS}^2 \le (N + c_0)\Delta$ over all pure $N$-fermion states?
+\end{openquestion}
+
+\section*{Acknowledgments}
+
+This work was done overwhelmingly by AI models, steered by the author in a continuous critical dialogue, variously with Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\appendix
+
+\section{Standalone Exact Rational Certificate for \texorpdfstring{Section~\ref{sec:k2-67} ($N = 6, 7$)}{Section 4.6 (N = 6, 7)}}\label{app:rational}
+
+All scalar rational inequalities used to close $N = 6$ and $N = 7$ in Section~\ref{sec:k2-67}---specifically the four absorption inequalities $\lambda(2 - \lambda)\kappa \ge 2u(1 - u)h$, the positivity checks $m_N r_0 < z^2$, the monotonicity checks $a z^2 > m_N(b + 2 a r_0)$, the occupation ceilings from \eqref{eq:K13}, and the four strict slacks $m_N - \phi(r_0) > 0$---are finite exact rational identities verifiable directly by hand from Table~\ref{tab:cert67} and Table~\ref{tab:cert-app}, or automatically via the standalone Python~3 standard-library script \texttt{close\_two.py} reproduced in full below (using \texttt{fractions.Fraction} exclusively, with zero floating-point logic in any assertion). The operator bounds $\kappa = 11/4$ and \eqref{eq:K13} themselves are proved analytically in Section~\ref{sec:k2-67}; note also that the script's domain assertion $\frac{1}{2} \le s \le 1$ lies strictly inside the sharper analytic domain $s \in [1/3, 1]$ established in Section~\ref{sec:k2-cost}. Running \texttt{python3 close\_two.py {-}{-}test} confirms all four branches recorded in Table~\ref{tab:cert-app} (decimals in the last column are upward 6-decimal ceilings).
+
+\begin{table}[!htb]
+\centering
+\caption{Full exact-rational certificate parameters and slacks verified by \texttt{close\_two.py}.}
+\label{tab:cert-app}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\begin{tabular}{@{} c c c c c c c @{}}
+\toprule
+\textbf{Row} & $N$ & $b$ & $a$ & $r_0 = b/(4 - a)$ & Exact slack $m_N - \phi(r_0)$ & Ceiling vs.\ $m_N$ \\
+\midrule
+1 & 6 & $\frac{258}{29}$ & $\frac{193980}{255983}$ & $\frac{1138683}{414976}$ & $\frac{583{,}561{,}061}{48{,}432{,}678{,}912}$ & $9.987952 < 10$ \\
+\addlinespace[3pt]
+2 & 6 & $\frac{2284809}{290000}$ & $\frac{2992}{2697}$ & $\frac{212487237}{77960000}$ & $\frac{1{,}542{,}262{,}269{,}892{,}109}{26{,}088{,}487{,}779{,}920{,}000}$ & $9.940884 < 10$ \\
+\addlinespace[3pt]
+3 & 6 & $\frac{89889}{11600}$ & $\frac{496}{435}$ & $\frac{269667}{99520}$ & $\frac{67{,}107{,}833}{990{,}423{,}040}$ & $9.932244 < 10$ \\
+\addlinespace[3pt]
+4 & 7 & $\frac{31}{3}$ & $\frac{34}{49}$ & $\frac{1519}{486}$ & $\frac{99{,}418}{177{,}147}$ & $11.438783 < 12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\noindent\textbf{Complete listing of \texttt{close\_two.py} (Python~3 standard library):}\par\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\scriptsize\ttfamily\raggedright
+\#!/usr/bin/env python3\\
+"""Exact rational certificate for the N=6,7 two-particle purity branches."""\\
+import argparse\\
+from fractions import Fraction as Fr\\[4pt]
+def check\_case(particles, kappa, price, cap, split, limit, prior):\\
+\ \ \ \ z\_bound = cap + 2*particles\\
+\ \ \ \ assert 0 < split < 1 and 0 < price <= Fr(1,2)\\
+\ \ \ \ assert split*(2-split)*kappa >= 2*price*(1-price)*cap\\
+\ \ \ \ constant = kappa / (2*price*(1-price))\\
+\ \ \ \ slope = 4*(price/kappa+split/cap)/(1-price)\\
+\ \ \ \ if limit is None:\\
+\ \ \ \ \ \ \ \ constant += 2\\
+\ \ \ \ \ \ \ \ slope -= 6/z\_bound\\
+\ \ \ \ else:\\
+\ \ \ \ \ \ \ \ assert particles == 6 and Fr(1,2) <= limit <= 1\\
+\ \ \ \ \ \ \ \ assert (prior-3)**2 >= 9-8*limit**2 and prior >= 3\\
+\ \ \ \ \ \ \ \ constant += limit + limit**2\\
+\ \ \ \ target = 2*(particles-1)\\
+\ \ \ \ penalty = target/z\_bound**2\\
+\ \ \ \ assert 0 < slope < 4\\
+\ \ \ \ radius = constant/(4-slope)\\
+\ \ \ \ assert 1 > penalty*radius\\
+\ \ \ \ assert slope > penalty*(constant+2*slope*radius)\\
+\ \ \ \ upper = (constant+slope*radius)*(1-penalty*radius)\\
+\ \ \ \ print(\textquotesingle N, h, constant, slope, radius, upper, exact slack:\textquotesingle,particles,cap,\\
+\ \ \ \ \ \ \ \ \ \ constant,slope,radius,float(upper),target-upper,flush=True)\\
+\ \ \ \ assert target-upper > 0\\[4pt]
+def main():\\
+\ \ \ \ parser = argparse.ArgumentParser()\\
+\ \ \ \ parser.add\_argument(\textquotesingle {-}{-}test\textquotesingle,action=\textquotesingle store\_true\textquotesingle,required=True)\\
+\ \ \ \ parser.parse\_args()\\
+\ \ \ \ branches = [\\
+\ \ \ \ \ \ \ \ (\textquotesingle 5.46\textquotesingle, \textquotesingle .544\textquotesingle, None, None),\\
+\ \ \ \ \ \ \ \ (\textquotesingle 5.58\textquotesingle, \textquotesingle .564\textquotesingle, \textquotesingle .61\textquotesingle, \textquotesingle 5.46\textquotesingle),\\
+\ \ \ \ \ \ \ \ (\textquotesingle 6\textquotesingle, \textquotesingle .64\textquotesingle, \textquotesingle .55\textquotesingle, \textquotesingle 5.58\textquotesingle),\\
+\ \ \ \ ]\\
+\ \ \ \ for cap, split, limit, prior in branches:\\
+\ \ \ \ \ \ \ \ check\_case(6,Fr(11,4),Fr(11,40),Fr(cap),Fr(split),\\
+\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ Fr(limit) if limit else None, Fr(prior) if prior else None)\\
+\ \ \ \ check\_case(7,Fr(7,2),Fr(3,10),Fr(7),Fr(3,5),None,None)\\
+\ \ \ \ print(\textquotesingle PASS all branches\textquotesingle)\\[4pt]
+if \_\_name\_\_ == \textquotesingle \_\_main\_\_\textquotesingle:\\
+\ \ \ \ main()
+}}
+
+\clearpage
+\FloatBarrier
+{\raggedright
+\begin{thebibliography}{JDCVM25}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+
+\bibitem[Bac92]{Bac92}
+V.~Bach,
+\emph{Error bound for the Hartree--Fock energy of atoms and molecules},
+Commun.\ Math.\ Phys.\ \textbf{147} (1992), no.~3, 527--548
+(\href{https://doi.org/10.1007/BF02097241}{doi:10.1007/BF02097241}).
+
+\bibitem[Chr24]{Chr24}
+M.~R.~Christiansen,
+\emph{Hilbert--Schmidt estimates for fermionic 2-body operators},
+Commun.\ Math.\ Phys.\ \textbf{405} (2024), no.~1, Art.~18
+(\href{https://doi.org/10.1007/s00220-023-04914-3}{doi:10.1007/s00220-023-04914-3}, \href{https://arxiv.org/abs/2305.00834}{arXiv:2305.00834v2}).
+
+\bibitem[Chr25]{Chr25}
+M.~R.~Christiansen,
+\emph{A correlational bound for eigenvalues of fermionic 2-body operators},
+\href{https://arxiv.org/abs/2505.21167}{arXiv:2505.21167v1} (May 2025).
+
+\bibitem[CLR16]{CLR16}
+E.~A.~Carlen, E.~H.~Lieb, and R.~Reuvers,
+\emph{Entropy and entanglement bounds for reduced density matrices of fermionic states},
+Commun.\ Math.\ Phys.\ \textbf{344} (2016), no.~3, 655--671
+(\href{https://doi.org/10.1007/s00220-016-2651-6}{doi:10.1007/s00220-016-2651-6}, \href{https://arxiv.org/abs/1403.3816}{arXiv:1403.3816v3}).
+
+\bibitem[Col63]{Col63}
+A.~J.~Coleman,
+\emph{Structure of fermion density matrices},
+Rev.\ Mod.\ Phys.\ \textbf{35} (1963), no.~3, 668--686
+(\href{https://doi.org/10.1103/RevModPhys.35.668}{doi:10.1103/RevModPhys.35.668}).
+
+\bibitem[GHW26]{GHW26}
+R.~Gupta, A.~Haghighian, and J.~D.~Whitfield,
+\emph{Maximally antiflat fixed-particle-number fermionic states},
+\href{https://arxiv.org/abs/2610.13903}{arXiv:2610.13903v1} (October 2026).
+
+\bibitem[GM04]{GM04}
+G.~Ghirardi and L.~Marinatto,
+\emph{General criterion for the entanglement of two indistinguishable particles},
+Phys.\ Rev.\ A \textbf{70} (2004), no.~1, 012109
+(\href{https://doi.org/10.1103/PhysRevA.70.012109}{doi:10.1103/PhysRevA.70.012109}).
+
+\bibitem[GS94]{GS94}
+G.~M.~Graf and J.~P.~Solovej,
+\emph{A correlation estimate with applications to quantum systems with Coulomb interactions},
+Rev.\ Math.\ Phys.\ \textbf{6} (1994), no.~5a, 977--997
+(\href{https://doi.org/10.1142/S0129055X94000328}{doi:10.1142/S0129055X94000328}).
+
+\bibitem[JDCVM25]{JDCVM25}
+M.~D.~Jim\'enez, W.~J.~D\'iaz, E.~Cuestas, A.~Vald\'es-Hern\'andez, and A.~P.~Majtey,
+\emph{Spatial correlations and entanglement in a hybrid system of $N$ fermion pairs with harmonic interaction},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{58} (2025), no.~22, 225303
+(\href{https://doi.org/10.1088/1751-8121/addca6}{doi:10.1088/1751-8121/addca6}, \href{https://arxiv.org/abs/2503.03845}{arXiv:2503.03845v2}).
+
+\bibitem[Lem24]{Lem24}
+M.~Lemm,
+\emph{Entropic relations for indistinguishable quantum particles},
+J.\ Stat.\ Mech.\ Theory Exp.\ \textbf{2024}, no.~4, 043101
+(\href{https://doi.org/10.1088/1742-5468/ad343a}{doi:10.1088/1742-5468/ad343a}, \href{https://arxiv.org/abs/1702.02360}{arXiv:1702.02360v2}).
+
+\bibitem[MBVP16]{MBVP16}
+A.~P.~Majtey, P.~A.~Bouvrie, A.~Vald\'es-Hern\'andez, and A.~R.~Plastino,
+\emph{Multipartite concurrence for identical-fermion systems},
+Phys.\ Rev.\ A \textbf{93} (2016), no.~3, 032335
+(\href{https://doi.org/10.1103/PhysRevA.93.032335}{doi:10.1103/PhysRevA.93.032335}, \href{https://arxiv.org/abs/1601.05341}{arXiv:1601.05341v2}).
+
+\bibitem[PMD09]{PMD09}
+A.~R.~Plastino, D.~Manzano, and J.~S.~Dehesa,
+\emph{Separability criteria and entanglement measures for pure states of $N$ identical fermions},
+Europhys.\ Lett.\ \textbf{86} (2009), no.~2, 20005
+(\href{https://doi.org/10.1209/0295-5075/86/20005}{doi:10.1209/0295-5075/86/20005}).
+
+\bibitem[Reu18]{Reu18}
+R.~Reuvers,
+\emph{An algorithm to explore entanglement in small systems},
+Proc.\ R.\ Soc.\ A \textbf{474} (2018), no.~2214, 20180023
+(\href{https://doi.org/10.1098/rspa.2018.0023}{doi:10.1098/rspa.2018.0023}).
+
+\bibitem[Reu26]{Reu26}
+R.~Reuvers,
+\emph{Minimal output entropy for the channels that add or remove a box of a Young diagram, and a Pauli principle for every permutation symmetry},
+\href{https://arxiv.org/abs/2609.33498}{arXiv:2609.33498v2} (October 2026).
+
+\bibitem[SCKLL01]{SCKLL01}
+J.~Schliemann, J.~I.~Cirac, M.~Ku\'s, M.~Lewenstein, and D.~Loss,
+\emph{Quantum correlations in two-fermion systems},
+Phys.\ Rev.\ A \textbf{64} (2001), no.~2, 022303
+(\href{https://doi.org/10.1103/PhysRevA.64.022303}{doi:10.1103/PhysRevA.64.022303}).
+
+\bibitem[SL14]{SL14}
+G.~S\'arosi and P.~L\'evay,
+\emph{Entanglement classification of three fermions with up to nine single-particle states},
+Phys.\ Rev.\ A \textbf{89} (2014), no.~4, 042310
+(\href{https://doi.org/10.1103/PhysRevA.89.042310}{doi:10.1103/PhysRevA.89.042310}).
+
+\bibitem[Vis26]{Vis26}
+F.~L.~A.~Visconti,
+\emph{Hilbert--Schmidt norm estimates for fermionic reduced density matrices},
+Ann.\ Henri Poincar\'e (2026)
+(\href{https://doi.org/10.1007/s00023-026-01686-z}{doi:10.1007/s00023-026-01686-z}, \href{https://arxiv.org/abs/2504.03488}{arXiv:2504.03488v2}).
+
+\bibitem[Yan62]{Yan62}
+C.~N.~Yang,
+\emph{Concept of off-diagonal long-range order and the quantum phases of liquid He and of superconductors},
+Rev.\ Mod.\ Phys.\ \textbf{34} (1962), no.~4, 694--704
+(\href{https://doi.org/10.1103/RevModPhys.34.694}{doi:10.1103/RevModPhys.34.694}).
+
+\end{thebibliography}
+}
+
+\end{document}
