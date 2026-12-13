@@ -1,6 +1,6 @@
 # The Carlen–Lieb–Reuvers (2016) Purity and Entropy Conjectures Are True for Fermionic Reduced Density Matrices
 
-**Author:** Dave Goel (ORCID: [0009-0008-7568-7543](https://orcid.org/0009-0008-7568-7543))
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
 
 ## Abstract
 
