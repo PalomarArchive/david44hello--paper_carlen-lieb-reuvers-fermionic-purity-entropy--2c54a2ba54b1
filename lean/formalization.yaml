@@ -1,0 +1,101 @@
+version: v0.4
+project:
+  name: Particle–hole duality at every fermionic cut and exact purity deficits through three holes
+  description: >-
+    Lean proves an identity for the polynomial of reduced-matrix overlaps
+    at every cut of two normalized pure fermionic states in the same
+    finite orbital space. The two particle counts may differ. The proof
+    works in arbitrary occupation coordinates and yields the one- and
+    two-particle deficit laws of Theorem 1.3(2). For at least three
+    particles and at most three holes, the purity deficit at each proper
+    nonempty cut is exactly a binomial multiple of the nonnegative
+    one-particle deficit. These results extend the paper's particle–hole
+    argument. The general entropy and unrestricted purity claims are
+    outside this comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, quant-ph]
+  msc2020: [81P40, 81V74, 47B10]
+sources:
+- title: The Carlen–Lieb–Reuvers (2016) Purity and Entropy Conjectures Are True for Fermionic Reduced Density Matrices
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25159988
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25159988
+  relationship: adapts
+  note: >-
+    Version 1.01, Theorem 1.3(2) and Sections 1.2, 4.1 and 4.9.
+    The identity for pairs of states at all cuts and the exact
+    through-three-holes formula extend the printed deficit laws.
+- title: Entropy and Entanglement Bounds for Reduced Density Matrices of Fermionic States
+  authors: [Eric A. Carlen, Elliott H. Lieb, Robin Reuvers]
+  id: 10.1007/s00220-016-2651-6
+  type: paper
+  location: https://doi.org/10.1007/s00220-016-2651-6
+  relationship: background
+  note: >-
+    Source of the fermionic reduced-matrix purity and entropy questions.
+    The exact nonnegative deficit formula concerns the stated range of
+    pure states with at most three holes.
+status:
+  completeness: partial
+  scope: >-
+    FermionCuts.all_cut_particle_hole is the sole comparison.
+    It takes normalized occupation amplitudes supported on the indicated
+    particle sectors. It has no natural-orbital or spectral assumptions.
+    RegistryChallenge contains one deliberate comparison placeholder.
+    RegistrySolution and the supporting library have no open proofs
+    or custom axioms. The 12 mapped supporting declarations are outside
+    the comparison and retain their specific hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, OpenAI Codex developed the all-cut
+      theorem and proof and prepared the comparison. Google Gemini
+      developed the supporting library. Separate OpenAI Codex and
+      Google Gemini sessions reviewed the statement and scope
+      independently of the authoring sessions. No human review is claimed.
+fidelity:
+  divergences: >-
+    The proof groups signed exterior contractions by the two set
+    differences of the cut indices. It sums over their common indices
+    and complements the two spectator sets in the remaining orbitals.
+    The one-particle inequality uses the concrete creation and
+    annihilation relations. No diagonal basis is required. The inputs
+    are pure vectors. The theorem does not address general mixed states,
+    infinite dimension, general entropy bounds or the sign of all
+    higher deficits for four or more holes.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Independent sessions checked the exterior normalization, the two
+    particle sectors, the Hodge phase, the deficit signs and the range
+    of the exact formula against the paper.
+alignment:
+  namespace: FermionCuts
+  statements:
+  - source: >-
+      For natural numbers N,M at most d, take normalized pure N- and
+      M-fermion states ψ and φ on d orbitals. Let F(ψ,φ) be the real
+      polynomial whose coefficient at k is the real Hilbert–Schmidt
+      overlap of their exterior k-particle reduced matrices, with the
+      normalization of trace choose(N,k) and choose(M,k) respectively.
+      For the antiunitary occupation complement star,
+      (1+X)^(N+M) F(star ψ,star φ) = (1+X)^d F(ψ,φ).
+      Write D_k for choose(N,k) minus the coefficient at k of F(ψ,ψ),
+      using d−N in place of N for the hole state. Then
+      D_1(star ψ) = D_1(ψ) and D_2(star ψ) = D_2(ψ) + (d−2N)D_1(ψ).
+      If N ≥ 3 and d−N ≤ 3, every integer 1 ≤ k < N satisfies
+      D_k(ψ) = choose(N−2,k−1) D_1(ψ) ≥ 0.
+    lean: FermionCuts.all_cut_particle_hole
+    module: RegistryChallenge
+    status: proved
